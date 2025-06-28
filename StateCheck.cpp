@@ -1,7 +1,3 @@
-#ifndef UNICODE
-#define UNICODE
-#endif
-
 #include <windows.h>
 #include <WinUser.h>
 #include <wingdi.h>

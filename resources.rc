@@ -1,4 +1,18 @@
 #include "resources.h"
 
-IDM_MANIFEST RT_MANIFEST "Reminder94.exe.manifest"
+IDM_MANIFEST RT_MANIFEST "Reminder94.exe.manifest" // https://stackoverflow.com/questions/44030618/embedding-manifest-to-exe-file
 IDI_ICOMAIN ICON "aam4.ico"
+IDI_ICOMAIN_SML ICON "aam4_sml.ico"
+
+
+IDN_MNUMAIN MENUEX
+{
+    POPUP "&File"
+    {
+        MENUITEM "&New", ID_MI_NEW
+        MENUITEM "&Open", ID_MI_OPEN
+        MENUITEM "&Save", ID_MI_SAVE
+        MENUITEM "Save &As...", ID_MI_SAVEAS
+        MENUITEM "&Exit", ID_MI_EXIT
+    }
+}

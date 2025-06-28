@@ -1,20 +1,17 @@
 /*
  * Written by Jungwook Suh, since 2018 (RemNet), 2023 (NFSnapExp), 2025.01.25 (rem94)
  */
-#ifndef UNICODE
-#define UNICODE
-#endif
-
 #include <windows.h>
-#include <commctrl.h> // button class
 #include <new>        // std::nothrow
 #include <string> // std::wstring
 #include <VersionHelpers.h>
 #include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 #include "StateCheck.h"
 #include "resources.h"
+#include "mainwin.h"
 
-LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+// error code for main.cpp: available from 2_2
+
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
@@ -30,25 +27,29 @@ HWND hwnd_MAIN = NULL;
     // Register the main window class.
     const wchar_t MAIN_WINDOW_CLASS_NAME[] = L"MainWndCls";
 
-    WNDCLASS wc = {};
+    WNDCLASSEX wc = {};
 
+    wc.cbSize = sizeof(WNDCLASSEX); // set this before calling GetClassInfoEx
     wc.lpfnWndProc = MainWindowProc;
     wc.hInstance = hInstance;
+    wc.style = CS_DBLCLKS;
     wc.lpszClassName = MAIN_WINDOW_CLASS_NAME;
+    wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
+    wc.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
 
-    RegisterClass(&wc);
+    RegisterClassEx(&wc);
 
     // Create the window.
 
     hwnd_MAIN = CreateWindowEx(
-        WS_EX_TOOLWINDOW,                                 // Optional window styles.
+        0,                                 // Optional window styles.
         MAIN_WINDOW_CLASS_NAME,            // Window class
         wcAppName, // Window text
         WS_OVERLAPPEDWINDOW,               // Window style
         // Size and position
         CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
         NULL,      // Parent window
-        NULL,      // Menu
+        LoadMenu(hInstance, MAKEINTRESOURCE(IDN_MNUMAIN)),      // Menu
         hInstance, // Instance handle
         NULL       // Additional application data
     );
@@ -62,7 +63,10 @@ HWND hwnd_MAIN = NULL;
     }
 
     // 단 errMsgBox(true)시 아래 코드까지 경유됨 주의.
-    ShowWindow(hwnd_MAIN, nCmdShow);
+    ShowWindow(hwnd_MAIN, nCmdShow); 
+    // about showwindow: first call: supply with nCmdShow is ignored if STARTUPINFO is provided, 
+    // else nCmdShow should be supplied.
+    // subsequent calls: can supply other values
 
     // Run the message loop.
 
@@ -75,36 +79,3 @@ HWND hwnd_MAIN = NULL;
 
     return 0;
 }
-
-LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-    switch (uMsg) // 반드시 return 0;을 쓰도록 한다!!
-    {
-    case WM_CREATE:
-    {
-        ArrangeCtl(hwnd);
-        return 0;
-    }
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        return 0;
-
-    case WM_SIZE:
-        ResizeCtl(hwnd);
-        return 0;
-    case WM_PAINT:
-    {
-        PAINTSTRUCT ps;
-        HDC hdc = BeginPaint(hwnd, &ps);
-
-        // All painting occurs here, between BeginPaint and EndPaint.
-
-        FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_BACKGROUND + 1));
-
-        EndPaint(hwnd, &ps);
-    }
-        return 0;
-    case WM_COMMAND:
-    {
-        return CommandRespond(hwnd, uMsg, wParam, lParam);
-    }

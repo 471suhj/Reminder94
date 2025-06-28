@@ -25,7 +25,7 @@
                 "kind": "build",
                 "isDefault": false
             },
-            "detail": "modified"
+            "detail": "modified, no resource compilation"
         },
         {
             "label": "mingw64_t_startup",
@@ -64,9 +64,9 @@
                 "$gcc"
             ],
             "group": "build",
-            "detail": "modified"
+            "detail": "modified, do not use alone"
         },
-        {
+        { 
             "type": "shell",
             "label": "res1",
             "command": "C:\\msys64\\mingw64\\bin\\windres.exe",

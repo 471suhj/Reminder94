@@ -1,5 +1,5 @@
-#ifndef BASICTASKS_H
-#define BASICTASKS_H
+#ifndef COMMPARTS_H
+#define COMMPARTS_H
 
 #ifndef UNICODE
 #define UNICODE
