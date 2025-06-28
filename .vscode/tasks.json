@@ -9,8 +9,9 @@
                 "-fdiagnostics-color=always",
                 "-g",
                 "${workspaceFolder}\\*.cpp",
+                "${workspaceFolder}\\resources.o",
                 "-o",
-                "${workspaceFolder}\\Reminder94.exe",
+                "${workspaceFolder}\\${fileDirnameBasename}.exe",
                 "-mwindows",
                 "-municode",
                 "-lcomctl32"
@@ -25,7 +26,7 @@
                 "kind": "build",
                 "isDefault": false
             },
-            "detail": "modified, no resource compilation"
+            "detail": "modified, do not run alone"
         },
         {
             "label": "mingw64_t_startup",
@@ -52,7 +53,7 @@
                 "${workspaceFolder}\\*.cpp",
                 "${workspaceFolder}\\resources.o",
                 "-o",
-                "${workspaceFolder}\\Reminder94.exe",
+                "${workspaceFolder}\\${fileDirnameBasename}.exe",
                 "-municode",
                 "-mwindows",
                 "-lcomctl32"

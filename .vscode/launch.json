@@ -5,7 +5,7 @@
             "name": "C/C++: g++.exe build and debug active file(mingw64_l)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}\\NFourSE.exe",
+            "program": "${workspaceFolder}\\${fileDirnameBasename}.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${fileDirname}",
