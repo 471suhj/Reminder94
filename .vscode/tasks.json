@@ -1,0 +1,87 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "C/C++: g++.exe build active file(mingw32_t)",
+            "command": "C:\\msys64\\mingw32\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                "${workspaceFolder}\\*.cpp",
+                "-o",
+                "${workspaceFolder}\\Reminder94.exe",
+                "-mwindows",
+                "-municode",
+                "-lcomctl32"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "detail": "modified"
+        },
+        {
+            "label": "mingw64_t_startup",
+            "type": "shell",
+            "command": "echo mingw64_t_startup",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "res1",
+                "C/C++: g++.exe build active file(mingw64_t)"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "type": "cppbuild",
+            "label": "C/C++: g++.exe build active file(mingw64_t)",
+            "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                "${workspaceFolder}\\*.cpp",
+                "${workspaceFolder}\\resources.o",
+                "-o",
+                "${workspaceFolder}\\Reminder94.exe",
+                "-municode",
+                "-mwindows",
+                "-lcomctl32"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
+            "detail": "modified"
+        },
+        {
+            "type": "shell",
+            "label": "res1",
+            "command": "C:\\msys64\\mingw64\\bin\\windres.exe",
+            "args": [
+                "-i",
+                "${workspaceFolder}\\resources.rc",
+                "-o",
+                "${workspaceFolder}\\resources.o"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ]
+}

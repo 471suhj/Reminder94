@@ -1,0 +1,4 @@
+#include "resources.h"
+
+IDM_MANIFEST RT_MANIFEST "Reminder94.exe.manifest"
+IDI_ICOMAIN ICON "aam4.ico"

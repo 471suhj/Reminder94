@@ -1,0 +1,2 @@
+#define IDM_MANIFEST 1
+#define IDI_ICOMAIN  2
