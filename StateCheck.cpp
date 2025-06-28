@@ -6,10 +6,10 @@
 #include <WinUser.h>
 #include <wingdi.h>
 #include <string> //std::wstring 포함.
+#include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 #include "StateCheck.h"
-#include "basicTasks.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 
-wchar_t wcAppName[] = L"에잇쓰 반복 알림";
+wchar_t wcAppName[] = L"CDCAT94 - Reminder";
 
 void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum)
 {

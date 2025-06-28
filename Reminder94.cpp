@@ -1,22 +1,6 @@
 /*
- * Written by Jungwook Suh, since 2018 (RemNet), 2023 (NFSnapExp), 2025.01.25 (Rem94)
+ * Written by Jungwook Suh, since 2018 (RemNet), 2023 (NFSnapExp), 2025.01.25 (rem94)
  */
-
-// Error Codes: Not available up to 3_12
-
-//Note: -comctl32 is necessary for compilation without error.
-//Note: 버전별로 guid 달라야 할 수 있음.
-//tray 관련 기존 코드는 호환성 등의 이유로 모두 삭제해야 함.
-
-// intended to be a single-instance application.
-//
-
-/* 
-Minimum Required OS: Windows 8.1
-Other info regarding Supported Environments:
-setprocessdpiaware: Windows Vista or higher
-*/
-
 #ifndef UNICODE
 #define UNICODE
 #endif
@@ -26,15 +10,9 @@ setprocessdpiaware: Windows Vista or higher
 #include <new>        // std::nothrow
 #include <string> // std::wstring
 #include <VersionHelpers.h>
+#include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 #include "StateCheck.h"
-#include "basicTasks.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 #include "resources.h"
-
-HINSTANCE HI_hinstance = NULL;
-HWND hwnd_ListPanel{NULL};
-HWND hwnd_PAGER_TABS{NULL};
-HWND hwnd_TABS{NULL};
-//std::wstring wsAppName = L"에잇쓰 반복 알림";
 
 LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -45,8 +23,6 @@ HWND hwnd_MAIN = NULL;
     /*
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!
     */
-    
-    HI_hinstance = hInstance;
     
     if (!SetProcessDPIAware())
      MessageBox(NULL, L"Process가 DPIAware로 설정되지 못함.", NULL, MB_OK);
