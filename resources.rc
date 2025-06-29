@@ -13,6 +13,13 @@ IDN_MNUMAIN MENUEX
         MENUITEM "&Open", ID_MI_OPEN
         MENUITEM "&Save", ID_MI_SAVE
         MENUITEM "Save &As...", ID_MI_SAVEAS
+        MENUITEM SEPARATOR
+        MENUITEM "&Print", ID_MI_PRINT
+        MENUITEM SEPARATOR
         MENUITEM "&Exit", ID_MI_EXIT
+    }
+    POPUP "&Help"
+    {
+        MENUITEM "&About", ID_MI_ABOUT
     }
 }

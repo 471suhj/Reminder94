@@ -5,7 +5,7 @@
 #include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 #include "StateCheck.h"
 
-wchar_t wcAppName[] = L"CDCAT94 - Reminder";
+wchar_t wcAppName[] = L"ComphyCat Reminder";
 
 void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum)
 {

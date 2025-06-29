@@ -7,4 +7,6 @@
 #define ID_MI_OPEN  12
 #define ID_MI_SAVE  13
 #define ID_MI_SAVEAS    14
-#define ID_MI_EXIT  15
+#define ID_MI_PRINT 15
+#define ID_MI_EXIT  16
+#define ID_MI_ABOUT 21

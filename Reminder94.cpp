@@ -11,6 +11,7 @@
 #include "mainwin.h"
 
 // error code for main.cpp: available from 2_2
+// note: this version is not safe in the security perspective regarding the way mutexes are used
 
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
