@@ -15,19 +15,18 @@
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
-HWND hwnd_MAIN = NULL;
     
     /*
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!
     */
     
     if (!SetProcessDPIAware())
-        MessageBox(NULL, L"Process가 DPIAware로 설정되지 못함.", NULL, MB_OK);
+        {MessageBox(NULL, L"Process가 DPIAware로 설정되지 못함.", NULL, MB_OK);}
     
-    // move the initialization of windows in another code. use classes and/or namespaces.
+    // move the creation of windows in another code. use classes and/or namespaces.
     
-    // Register the main window class.
-    const wchar_t MAIN_WINDOW_CLASS_NAME[] = L"MainWndCls";
+    // Register the main window class. do this only on startup.
+    const wchar_t MAIN_WINDOWCLASS_NAME[] = L"MainWndCls";
 
     WNDCLASSEX wc = {};
 
@@ -35,29 +34,14 @@ HWND hwnd_MAIN = NULL;
     wc.lpfnWndProc = MainWindowProc;
     wc.hInstance = hInstance;
     wc.style = CS_DBLCLKS;
-    wc.lpszClassName = MAIN_WINDOW_CLASS_NAME;
+    wc.lpszClassName = MAIN_WINDOWCLASS_NAME;
     wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
     wc.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
 
     RegisterClassEx(&wc);
 
-    // Create the window.
-
-    hwnd_MAIN = CreateWindowEx(
-        0,                                 // Optional window styles.
-        MAIN_WINDOW_CLASS_NAME,            // Window class
-        wcAppName, // Window text
-        WS_OVERLAPPEDWINDOW,               // Window style
-        // Size and position
-        CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
-        NULL,      // Parent window
-        LoadMenu(hInstance, MAKEINTRESOURCE(IDN_MNUMAIN)),      // Menu
-        hInstance, // Instance handle
-        NULL       // Additional application data
-    );
-
-    if (hwnd_MAIN == NULL)
-    {
+    // call createwindow here.
+    if (!(/*createwindow*/0)){
         errMsgBox(L"2_1", false);
         MessageBox(NULL, L"프로그램을 종료합니다.", wcAppName, MB_OK | MB_ICONSTOP);
         // false하고 따로 쓴 이유: Message Loop 이전이므로 true 가 (postquitmessage가) 무의미.
@@ -65,7 +49,6 @@ HWND hwnd_MAIN = NULL;
     }
 
     // 단 errMsgBox(true)시 아래 코드까지 경유됨 주의.
-    ShowWindow(hwnd_MAIN, nCmdShow); 
     // about showwindow: first call: supply with nCmdShow is ignored if STARTUPINFO is provided, 
     // else nCmdShow should be supplied.
     // subsequent calls: can supply other values

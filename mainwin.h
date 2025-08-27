@@ -4,9 +4,10 @@
 
 class session {
 public:
-    int initSession();
+    int initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow);
 private:
-    LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 };
+
+LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 #endif
