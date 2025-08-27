@@ -7,7 +7,6 @@
 #include <VersionHelpers.h>
 #include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 #include "StateCheck.h"
-#include "resources.h"
 #include "mainwin.h"
 
 // error code for main.cpp: available from 2_2
@@ -23,8 +22,10 @@ HWND hwnd_MAIN = NULL;
     */
     
     if (!SetProcessDPIAware())
-     MessageBox(NULL, L"Process가 DPIAware로 설정되지 못함.", NULL, MB_OK);
-
+        MessageBox(NULL, L"Process가 DPIAware로 설정되지 못함.", NULL, MB_OK);
+    
+    // move the initialization of windows in another code. use classes and/or namespaces.
+    
     // Register the main window class.
     const wchar_t MAIN_WINDOW_CLASS_NAME[] = L"MainWndCls";
 

@@ -5,4 +5,6 @@
 #define UNICODE
 #endif
 
+#include "resources.h"
+
 #endif
