@@ -4,6 +4,7 @@
 #include "commparts.h"
 #include "StateCheck.h"
 #include "mainwin.h"
+#include "startup.h"
 
 static void wndMainStartup(HWND);
 static void wndMainResize(HWND);
@@ -45,7 +46,7 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         }
         case WM_DESTROY:
         {
-            PostQuitMessage(0);
+            PostQuitMessage(0); // not default; should not exist in non-main windows
             return 0;
         }
         case WM_SIZE:
@@ -65,6 +66,18 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
             EndPaint(hwnd, &ps);
 
             return 0;
+        }
+
+        case WM_COPYDATA:
+        {
+            // to use the data after SendMessage returns, it must copy the data
+            // data must be treated read-only
+            return TRUE;
+        }
+
+        case WM_SINGL_INST:
+        {
+            return startup::getExpectedVal(wcPath, intRand);
         }
 
         default:
