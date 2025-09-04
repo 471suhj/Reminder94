@@ -72,6 +72,7 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         {
             // to use the data after SendMessage returns, it must copy the data
             // data must be treated read-only
+            
             return TRUE;
         }
 

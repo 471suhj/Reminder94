@@ -8,6 +8,12 @@
 
 // error code: 10s; available: since 5
 
+HWND startup::createMsgWnd(){
+    HWND hwndMsgWnd;
+    
+    return hwndMsgWnd;
+}
+
 void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
     static_assert(MAX_PATH > std::char_traits<wchar_t>::length(APP_GUID) + 2); // +2 for safety
     // static_assert(0 > std::char_traits<wchar_t>::length(wcrAppGUID) + 2);
@@ -37,7 +43,7 @@ void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
         // ATOM: unsigned short
         COPYDATASTRUCT CDS;
         CDS.dwData = DATA_PATH;
-        CDS.cbData = sizeof(wcPath);
+        CDS.cbData = (std::wcslen(wcPath) + 1) * sizeof(wchar_t);
         CDS.lpData = wcPath; // the string should not be changed while passing
         HWND hWndTarget = FindWindow(reinterpret_cast<LPCWSTR>(huWndClsMain), NULL);
         if (!hWndTarget){
@@ -70,7 +76,7 @@ long long startup::getExpectedVal(wchar_t* wcPath, int intRand){
     unsigned int duRand = 0;
     static_assert(sizeof(unsigned long long) == 8);
     static_assert(sizeof(wchar_t) == 2);
-    for (int i = 0; i < (sizeof(wcPath) - 1); i+= 2){ // +=2 doesn't matter: the last is 0 anyway
+    for (int i = 0; i < std::wcslen(wcPath); i+= 2){ // +=2 doesn't matter: the last is 0 anyway, wcPath is trusted: did not use wcsnlen_s
         lluRet = (wcPath[i] << 1) + wcPath[i+1] + lluRet * 33;
     }
     static_assert(IS_DEBUG);

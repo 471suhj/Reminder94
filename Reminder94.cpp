@@ -24,6 +24,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     // seed should be set only once
     std::srand(std::time(0));
 
+    WNDCLASS wcMsg = {};
+    
+
+    HWND hwndMsg = startup::createMsgWnd();
     startup::ensureSingleInstance();
 
     if (!SetProcessDPIAware())
