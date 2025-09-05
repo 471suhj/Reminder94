@@ -11,13 +11,14 @@
 
 
 namespace startup {
+    ATOM registMsgWndCls(HINSTANCE hInstance, const wchar_t *wcClsName);
     HWND createMsgWnd(const wchar_t* wcWndClass, HINSTANCE hInstance);
-    void ensureSingleInstance(wchar_t *wcPath, HWND hWnd);
+    bool ensureSingleInstance(wchar_t *wcPath, HWND hWnd);
 
-    int wndClosed();
+    int wndClosed(HWND hWnd);
 
-    int newDocument(std::wstring wsPath);
-    int newDocument();
+    int newDocument(std::wstring wsPath, HINSTANCE hInstance);
+    int newDocument(HINSTANCE hInstance);
 
     LRESULT CALLBACK MsgWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 }

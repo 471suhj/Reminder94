@@ -5,7 +5,7 @@
 #include <ctime>
 #include "commparts.h"
 
-// error code: CODE10; available: from 6
+// error code: CODE10; available: from 8
 
 struct hWndTimeOut {
     HWND hWnd;
@@ -26,7 +26,22 @@ static std::unordered_map<HWND, struct hWndEntry> umHWndTable;
 static std::queue<struct hWndTimeOut> quHWndTimeOut; // may have more items than umap: not all items may be deleted?
 static std::queue<std::wstring> quFilesToOpen;
 static UINT_PTR timerID = 0;
+static std::unordered_map<HWND, session> umSessions;
 
+ATOM startup::registMsgWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
+    WNDCLASS wcMsg = {};
+
+    wcMsg.style = NULL;
+    wcMsg.lpfnWndProc = startup::MsgWndProc;
+    wcMsg.hInstance = hInstance;
+    wcMsg.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
+    wcMsg.lpszClassName = wcClsName;
+
+    ATOM atmWcMsg = RegisterClass(&wcMsg);
+    if (!atmWcMsg){statechk::errMsgBox(L"10-6", true);}
+
+    return atmWcMsg;
+}
 
 HWND startup::createMsgWnd(const wchar_t* wcWndClass, HINSTANCE hInstance){
     HWND hwndMsgWnd;
@@ -49,7 +64,8 @@ HWND startup::createMsgWnd(const wchar_t* wcWndClass, HINSTANCE hInstance){
     return hwndMsgWnd;
 }
 
-void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
+// true if the function should open the document itself
+bool startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
     static_assert(MAX_PATH > std::char_traits<wchar_t>::length(APP_GUID) + 2); // +2 for safety
     // static_assert(0 > std::char_traits<wchar_t>::length(wcrAppGUID) + 2);
     
@@ -58,27 +74,27 @@ void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
         static_assert(IS_DEBUG); // need to add mutex for control
         FILE *fp_mutex = _wfopen(L"%%appdata%%\\Comphy\\Reminder94\\file00000", L"r");
         if (!fp_mutex){
-            return;
+            return true;
         }
         unsigned long long lluWndClsCheck, lluWndClsMain;
         if (fscanf(fp_mutex, "%lu %llu", &lluWndClsMain, &lluWndClsCheck) != 2){
             fclose(fp_mutex);
-            return;
+            return true;
         }
         if (fclose(fp_mutex)){
             statechk::errMsgBox(L"10-1", false);
-            return;
+            return true;
         }
         static_assert(IS_DEBUG); // need to change the cryptic method
         if (lluWndClsMain != lluWndClsCheck){ // caution it is unsigned
-            return;
+            return true;
         }
         static_assert(sizeof(HWND) == sizeof(unsigned long long));
         // ATOM: unsigned short
         HWND hWndTarget = reinterpret_cast<HWND>(lluWndClsMain);
         if (!hWndTarget){
             statechk::errMsgBox(L"10-2", false);
-            return;
+            return true;
         }
 
         unsigned int uintRand = std::rand();
@@ -91,7 +107,7 @@ void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
         static_assert((sizeof(long long) == 8) && (sizeof(int) == 4));
         if (((unsigned int)(lluRandRes & 0xFFFFFFFF)) != uintExpected){
             statechk::errMsgBox(L"10-4", false);
-            return;
+            return true;
         }
 
         COPYDATASTRUCT CDS;
@@ -101,7 +117,7 @@ void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
         if (!SendMessage(hWndTarget, WM_COPYDATA, reinterpret_cast<WPARAM>(hWnd), 
         reinterpret_cast<LPARAM>(&CDS))){
             statechk::errMsgBox(L"10-3", false);
-            return;
+            return true;
         }
 
         unsigned int uintRand2 = lluRandRes >> sizeof(int);
@@ -110,11 +126,11 @@ void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
         // NEED_TO_CHECK std::wstring in arg
         lluHashVal2 = lluHashVal2 | (((unsigned long long) getPathHash(std::wstring(wcPath))) << 32);
         if (!SendMessage(hWndTarget, WM_DOCOPEN, reinterpret_cast<WPARAM>(hWnd), reinterpret_cast<LPARAM>((char*)lluHashVal2))){
-            return;
+            return true;
         }
 
         MessageBox(NULL, L"The instance already exists", NULL, MB_OK);
-        PostQuitMessage(0); // works even without message loop for some reason
+        return false;
     }
 }
 
@@ -206,20 +222,20 @@ static unsigned int getPathHash(std::wstring wsPath){
     return uintRet;
 }
 
-int startup::wndClosed(){
+int startup::wndClosed(HWND hWnd){
 
 }
 
-static int newWnd(){
+static int setupDocument(){
 
 }
 
-int startup::newDocument(std::wstring wsPath){
+int startup::newDocument(std::wstring wsPath, HINSTANCE hInstance){
 
 }
 
-int startup::newDocument(){
-    
+int startup::newDocument(HINSTANCE hInstance){
+
 }
 
 LRESULT CALLBACK startup::MsgWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam){
@@ -266,7 +282,7 @@ LRESULT CALLBACK startup::MsgWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
 
         default:
         {
-            return DefWindowProc(hwnd, uMsg, wParam, lParam);
+            return DefWindowProc(hWnd, uMsg, wParam, lParam);
         }
     }
 }

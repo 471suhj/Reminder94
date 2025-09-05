@@ -3,14 +3,35 @@
 #include <string>
 #include "commparts.h"
 
+// error codes: CODE1; available from 2
+
 static void wndMainStartup(HWND);
 static void wndMainResize(HWND);
 
-int session::initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow){
-    // Create the window.
-    HWND hwnd_MAIN = NULL;
+void startup::registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
+    WNDCLASSEX wcMain = {};
 
-    hwnd_MAIN = CreateWindowEx(
+    wcMain.cbSize = sizeof(WNDCLASSEX); // set this before calling GetClassInfoEx
+    wcMain.lpfnWndProc = MainWindowProc;
+    wcMain.hInstance = hInstance;
+    wcMain.style = CS_DBLCLKS;
+    wcMain.lpszClassName = wcClsName;
+    wcMain.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
+    wcMain.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
+    wcMain.hCursor = LoadCursor(hInstance, IDC_ARROW);
+
+    if (!RegisterClassEx(&wcMain)){
+        statechk::errMsgBox(L"1-1", true);
+    }
+
+}
+
+
+HWND session::initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow){
+    // Create the window.
+    HWND hWnd_main = NULL;
+
+    hWnd_main = CreateWindowEx(
         0,                                 // Optional window styles.
         wndClass,            // Window class
         statechk::wcAppName, // Window text
@@ -23,13 +44,11 @@ int session::initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow){
         NULL       // Additional application data
     );
 
-    if (hwnd_MAIN == NULL)
-        {return -1;}
+    if (hWnd_main == NULL) {return NULL;}
 
-    ShowWindow(hwnd_MAIN, nCmdShow); 
+    ShowWindow(hWnd_main, nCmdShow); 
 
-
-    return 0;
+    return hWnd_main;
 }
 
 LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)

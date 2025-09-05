@@ -2,9 +2,13 @@
 #define MAINWIN_H
 #include <windows.h>
 
+namespace startup{
+    void registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName);
+}
+
 class session {
 public:
-    int initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow);
+    HWND initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow);
 private:
 };
 
