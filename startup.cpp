@@ -1,16 +1,51 @@
 #include <string> // char_traits::length
 #include <windows.h>
+#include <unordered_map>
+#include <queue>
+#include <ctime>
 #include "commparts.h"
-#include "startup.h"
-#include "versioninfo.h"
-#include "StateCheck.h"
+
+// error code: CODE10; available: from 6
+
+struct hWndTimeOut {
+    HWND hWnd;
+    time_t time;
+};
+
+struct hWndEntry {
+    std::wstring wstr;
+    unsigned int rand;
+};
+
+static unsigned int getExpectedVal(unsigned int uintRand);
+static unsigned int getExpectedVal2(unsigned int uintRand);
+static unsigned int getPathHash(std::wstring wsPath);
+
+static std::unordered_map<HWND, struct hWndEntry> umHWndTable;
+// do not use quHWndTimeOut.size. may have more items than umap.
+static std::queue<struct hWndTimeOut> quHWndTimeOut; // may have more items than umap: not all items may be deleted?
+static std::queue<std::wstring> quFilesToOpen;
+static UINT_PTR timerID = 0;
 
 
-// error code: 10s; available: since 5
-
-HWND startup::createMsgWnd(){
+HWND startup::createMsgWnd(const wchar_t* wcWndClass, HINSTANCE hInstance){
     HWND hwndMsgWnd;
-    
+
+    hwndMsgWnd = CreateWindowEx(
+        NULL,                                 // Optional window styles.
+        wcWndClass,            // Window class
+        NULL, // Window text
+        WS_OVERLAPPEDWINDOW,               // Window style
+        // Size and position
+        CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+        HWND_MESSAGE,      // Parent window
+        NULL,      // Menu
+        hInstance, // Instance handle
+        NULL       // Additional application data
+    );
+
+    if (hwndMsgWnd == NULL)
+        {return NULL;}
     return hwndMsgWnd;
 }
 
@@ -20,49 +55,61 @@ void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
     
     CreateMutex(NULL, TRUE, APP_GUID);
     if (GetLastError() == ERROR_ALREADY_EXISTS){
-        FILE *fp = _wfopen(L"%%appdata%%\\Comphy\\Reminder94\\file00000", L"r");
-        if (!fp){
+        static_assert(IS_DEBUG); // need to add mutex for control
+        FILE *fp_mutex = _wfopen(L"%%appdata%%\\Comphy\\Reminder94\\file00000", L"r");
+        if (!fp_mutex){
             return;
         }
-        unsigned short huWndClsCheck;
-        unsigned short huWndClsMain;
-        if (fscanf(fp, "%hu %hu", &huWndClsMain, &huWndClsCheck) != 2){
-            fclose(fp);
+        unsigned long long lluWndClsCheck, lluWndClsMain;
+        if (fscanf(fp_mutex, "%lu %llu", &lluWndClsMain, &lluWndClsCheck) != 2){
+            fclose(fp_mutex);
             return;
         }
-        if (fclose(fp)){
-            errMsgBox(L"10-1", false);
+        if (fclose(fp_mutex)){
+            statechk::errMsgBox(L"10-1", false);
             return;
         }
         static_assert(IS_DEBUG); // need to change the cryptic method
-        if (huWndClsMain != huWndClsCheck){ // caution it is unsigned
+        if (lluWndClsMain != lluWndClsCheck){ // caution it is unsigned
             return;
         }
-        unsigned long long lluWndCls = huWndClsMain;
-        static_assert(sizeof(ATOM) == sizeof(unsigned short));
+        static_assert(sizeof(HWND) == sizeof(unsigned long long));
         // ATOM: unsigned short
+        HWND hWndTarget = reinterpret_cast<HWND>(lluWndClsMain);
+        if (!hWndTarget){
+            statechk::errMsgBox(L"10-2", false);
+            return;
+        }
+
+        unsigned int uintRand = std::rand();
+        // for security, send the verification number and compare.
+        unsigned int uintExpected = getExpectedVal(uintRand);
+
+        unsigned long long lluRandRes = SendMessage(hWndTarget, WM_SINGL_INST, 
+            reinterpret_cast<WPARAM>((LPCWSTR) hWnd), reinterpret_cast<LPARAM>((char*) uintRand));
+
+        static_assert((sizeof(long long) == 8) && (sizeof(int) == 4));
+        if (((unsigned int)(lluRandRes & 0xFFFFFFFF)) != uintExpected){
+            statechk::errMsgBox(L"10-4", false);
+            return;
+        }
+
         COPYDATASTRUCT CDS;
         CDS.dwData = DATA_PATH;
         CDS.cbData = (std::wcslen(wcPath) + 1) * sizeof(wchar_t);
         CDS.lpData = wcPath; // the string should not be changed while passing
-        HWND hWndTarget = FindWindow(reinterpret_cast<LPCWSTR>(huWndClsMain), NULL);
-        if (!hWndTarget){
-            errMsgBox(L"10-2", false);
+        if (!SendMessage(hWndTarget, WM_COPYDATA, reinterpret_cast<WPARAM>(hWnd), 
+        reinterpret_cast<LPARAM>(&CDS))){
+            statechk::errMsgBox(L"10-3", false);
             return;
         }
-        if (SendMessage(hWndTarget, WM_COPYDATA, reinterpret_cast<WPARAM>(hWnd), 
-        reinterpret_cast<LPARAM>(&CDS)) == FALSE){
-            errMsgBox(L"10-3", false);
-            return;
-        }
-        int intRand = std::rand();
-        // for security, send the verification number and compare. involves file path for verification
-        // the receiver needs to consider the hWnd as well, to substitute atomicity vulnerabilities
-        long long llExpected = startup::getExpectedVal(wcPath, intRand);
 
-        if (SendMessage(hWndTarget, WM_SINGL_INST, reinterpret_cast<WPARAM>((LPCWSTR) huWndClsMain), 
-        reinterpret_cast<LPARAM>((int*) intRand)) == llExpected){
-            errMsgBox(L"10-4", false);
+        unsigned int uintRand2 = lluRandRes >> sizeof(int);
+        static_assert(sizeof(int) * 2 == sizeof(long long));
+        unsigned long long lluHashVal2 = getExpectedVal2(uintRand2);
+        // NEED_TO_CHECK std::wstring in arg
+        lluHashVal2 = lluHashVal2 | (((unsigned long long) getPathHash(std::wstring(wcPath))) << 32);
+        if (!SendMessage(hWndTarget, WM_DOCOPEN, reinterpret_cast<WPARAM>(hWnd), reinterpret_cast<LPARAM>((char*)lluHashVal2))){
             return;
         }
 
@@ -71,16 +118,155 @@ void startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd){
     }
 }
 
-long long startup::getExpectedVal(wchar_t* wcPath, int intRand){
-    unsigned long long lluRet = 0;
-    unsigned int duRand = 0;
-    static_assert(sizeof(unsigned long long) == 8);
-    static_assert(sizeof(wchar_t) == 2);
-    for (int i = 0; i < std::wcslen(wcPath); i+= 2){ // +=2 doesn't matter: the last is 0 anyway, wcPath is trusted: did not use wcsnlen_s
-        lluRet = (wcPath[i] << 1) + wcPath[i+1] + lluRet * 33;
-    }
+static unsigned int getExpectedVal(unsigned int uintRand){
     static_assert(IS_DEBUG);
-    duRand = intRand;
-    lluRet = lluRet << 4 + duRand;
-    return lluRet;
+    return uintRand;
+}
+
+static unsigned int getExpectedVal2(unsigned int uintRand){
+    static_assert(IS_DEBUG);
+    return uintRand;
+}
+
+// 1: sender sends the rand, recv responds with calculated code and new rand
+// 2: sender sends the path
+// 3: sender sends the calculated code and the path hash
+
+static LRESULT recvPath(HWND hWnd_sender, std::wstring path){
+    // to use the data after SendMessage returns, it must copy the data
+    // data must be treated read-only
+    if (!umHWndTable.count(hWnd_sender)){return FALSE;}
+    if (!(umHWndTable[hWnd_sender].wstr.empty())){
+        umHWndTable.erase(hWnd_sender);
+        return FALSE;
+    }
+    umHWndTable[hWnd_sender].wstr = path;
+    return TRUE;
+}
+
+static LRESULT recvHWnd(HWND hWnd_sender, unsigned int uintRand){
+    while (true){
+        if (!umHWndTable.count(quHWndTimeOut.front().hWnd)){
+            quHWndTimeOut.pop();
+        } else if ((umHWndTable.size() > ALLOWED_HWNDS) && 
+        (difftime(std::time(0), quHWndTimeOut.front().time) > ALLOWED_TIME_INTERVAL)){
+            umHWndTable.erase(quHWndTimeOut.front().hWnd);
+            quHWndTimeOut.pop();
+        } else {
+            break;
+        }
+    }
+    if (umHWndTable.count(hWnd_sender)){
+        umHWndTable.erase(hWnd_sender);
+        return 0;
+    } // the sender will know at copydata anyway
+    struct hWndTimeOut timeout = {};
+    timeout.hWnd = hWnd_sender;
+    timeout.time = std::time(0);
+    quHWndTimeOut.push(timeout);
+    unsigned int uintRand2 = static_cast<unsigned int>(std::rand());
+    umHWndTable.insert({hWnd_sender, {NULL, uintRand2}});
+    return reinterpret_cast<LRESULT>((char*) ((((unsigned long long) uintRand2) << 32) | ((unsigned long long) getExpectedVal(uintRand))));
+}
+
+static LRESULT docOpenRequest(HWND hWnd_sender, unsigned int pathHash, unsigned int randRet, HWND hWnd_msg){
+    if (!umHWndTable.count(hWnd_sender)) {return FALSE;}
+    if (umHWndTable[hWnd_sender].wstr.empty()) {
+        umHWndTable.erase(hWnd_sender);
+        return FALSE;
+    }
+    if (randRet != getExpectedVal2(umHWndTable[hWnd_sender].rand)){
+        umHWndTable.erase(hWnd_sender);
+        return FALSE;
+    }
+    if (pathHash != getPathHash(umHWndTable[hWnd_sender].wstr)){
+        umHWndTable.erase(hWnd_sender);
+        return FALSE;
+    }
+
+    std::wstring wsPath = umHWndTable[hWnd_sender].wstr;
+    umHWndTable.erase(hWnd_sender);
+    if (!timerID){
+        if (!(timerID = SetTimer(hWnd_msg, 1, USER_TIMER_MINIMUM, NULL))){
+            statechk::errMsgBox(L"10-5", false);
+            return FALSE;
+        }
+        quFilesToOpen.push(wsPath);
+    }
+    return TRUE;
+}
+
+static unsigned int getPathHash(std::wstring wsPath){
+    unsigned int uintRet = 0;
+    for (int i = 0; i < wsPath.length(); i += 2){ // OK as the last is null char
+        uintRet = (((unsigned int) wsPath[i]) << 16 | wsPath[i+1]) + 33 * uintRet;
+        static_assert(sizeof(wchar_t) == 2);
+        static_assert(sizeof(unsigned int) == 4);
+    }
+    return uintRet;
+}
+
+int startup::wndClosed(){
+
+}
+
+static int newWnd(){
+
+}
+
+int startup::newDocument(std::wstring wsPath){
+
+}
+
+int startup::newDocument(){
+    
+}
+
+LRESULT CALLBACK startup::MsgWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam){
+    switch (uMsg){
+        case WM_DESTROY:
+        {
+            PostQuitMessage(0);
+            return 0;
+        }
+
+        case WM_COPYDATA:
+        {
+            HWND hwndRecv = reinterpret_cast<HWND>((char*)wParam);
+            COPYDATASTRUCT *data = reinterpret_cast<COPYDATASTRUCT*>(lParam);
+            if (data->dwData != DATA_PATH) {return FALSE;}
+            std::wstring wsPath(reinterpret_cast<wchar_t*>(data->lpData));
+            return recvPath(hwndRecv, wsPath);
+        }
+
+        case WM_SINGL_INST:
+        {
+            HWND hwndRecv = reinterpret_cast<HWND>((char*)wParam);
+            unsigned int uintRand = reinterpret_cast<unsigned int>((char*) lParam);
+            return recvHWnd(hwndRecv, uintRand);
+        }
+
+        case WM_DOCOPEN:
+        {
+            unsigned long long ret = reinterpret_cast<unsigned long long>((char*) lParam);
+            unsigned int pathHash = (unsigned int) (ret >> 32);
+            HWND hWndRecv = reinterpret_cast<HWND>((char*)wParam);
+            return docOpenRequest(hWndRecv, pathHash, (unsigned int) (ret & 0xFFFF), hWnd);
+        }
+
+        case WM_TIMER:
+        {
+            while (!quFilesToOpen.empty()){
+                newDocument(quFilesToOpen.front());
+                quFilesToOpen.pop();
+            }
+            KillTimer(hWnd, timerID);
+            return 0;
+        }
+
+        default:
+        {
+            return DefWindowProc(hwnd, uMsg, wParam, lParam);
+        }
+    }
 }

@@ -10,6 +10,8 @@ setprocessdpiaware: Windows Vista or higher
 Note: -comctl32 is necessary for compilation without error.
 */
 
+// Control numbers: available from 
+
 // 언제든 사용하도록 지우지 말 것!!
 //     DWORD e = GetLastError();
 //     wchar_t buf[256];
@@ -18,19 +20,18 @@ Note: -comctl32 is necessary for compilation without error.
 //                buf, (sizeof(buf) / sizeof(wchar_t)), NULL);
 //     MessageBox(NULL, buf, NULL, MB_OK);
 
-// Error Codes: available from 3_13
-// Control numbers: available from 
-
 // intended to be a single-instance application.
 
+namespace statechk {
+    void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum);
+    void ptrNullCheck(void *ptr);
+    int cnvDPI(HWND hwnd_MAIN, int intPix);
+    void errMsgBox(std::wstring wsErr, bool bool_Exit);
+    bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit); // overloading
+    bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit);
+    
+    extern wchar_t wcAppName[];
+}
 
-void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum);
-void ptrNullCheck(void *ptr);
-int cnvDPI(HWND hwnd_MAIN, int intPix);
-void errMsgBox(std::wstring wsErr, bool bool_Exit);
-bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit); // overloading
-bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit);
-
-extern wchar_t wcAppName[];
 
 #endif
