@@ -8,6 +8,13 @@
 static void wndMainStartup(HWND);
 static void wndMainResize(HWND);
 
+mainwin::mainwin(HINSTANCE hInstance): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring()) {
+}
+
+mainwin::mainwin(HINSTANCE hInstance, std::wstring wsPath): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring(wsPath)){
+}
+
+
 void startup::registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
     WNDCLASSEX wcMain = {};
 
@@ -26,8 +33,8 @@ void startup::registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
 
 }
 
-
-HWND session::initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow){
+// NULL if createwindow fails
+HWND mainwin::createWnd(const wchar_t* wndClass){
     // Create the window.
     HWND hWnd_main = NULL;
 
@@ -45,56 +52,61 @@ HWND session::initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow){
     );
 
     if (hWnd_main == NULL) {return NULL;}
-
-    ShowWindow(hWnd_main, nCmdShow); 
+    this->hWnd = hWnd_main;
 
     return hWnd_main;
 }
 
-LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+int mainwin::setupWnd(int nCmdShow){ // including showing the window
+    ShowWindow(this->hWnd, nCmdShow); // write ifs for checking errors!!
+    SetWindowTextW(this->hWnd, this->wsPath.c_str());
+    return 0;
+}
+
+LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     switch (uMsg) // 반드시 return 0;을 쓰도록 한다!!
     {
         case WM_CREATE:
         {
-            wndMainStartup(hwnd);
+            wndMainStartup(hWnd);
             return 0;
         }
         case WM_DESTROY:
         {
-            PostQuitMessage(0); // not default; should not exist in non-main windows
+            startup::wndClosed(hWnd);
             return 0;
         }
         case WM_SIZE:
         {
-            wndMainResize(hwnd);
+            wndMainResize(hWnd);
             return 0;
         }
         case WM_PAINT:
         {
             PAINTSTRUCT ps;
-            HDC hdc = BeginPaint(hwnd, &ps);
+            HDC hdc = BeginPaint(hWnd, &ps);
 
             // All painting occurs here, between BeginPaint and EndPaint.
 
             FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_BACKGROUND + 1));
 
-            EndPaint(hwnd, &ps);
+            EndPaint(hWnd, &ps);
 
             return 0;
         }
 
         default:
         {
-            return DefWindowProc(hwnd, uMsg, wParam, lParam);
+            return DefWindowProc(hWnd, uMsg, wParam, lParam);
         }
     }
 }
 
-static void wndMainStartup(HWND hwnd){
+static void wndMainStartup(HWND hWnd){
 
 }
 
-static void wndMainResize(HWND hwnd){
+static void wndMainResize(HWND hWnd){
 
 }

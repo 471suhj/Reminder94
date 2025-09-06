@@ -6,10 +6,16 @@ namespace startup{
     void registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName);
 }
 
-class session {
+class mainwin {
 public:
-    HWND initSession(HINSTANCE hInstance, wchar_t* wndClass, int nCmdShow);
+    mainwin(HINSTANCE hInstance);
+    mainwin(HINSTANCE hInstance, std::wstring wsPath);
+    HWND createWnd(const wchar_t* wndClass);
+    int setupWnd(int nCmdShow);
 private:
+    HINSTANCE hInstance;
+    HWND hWnd;
+    std::wstring wsPath;
 };
 
 LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
