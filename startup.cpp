@@ -291,11 +291,11 @@ static LRESULT docOpenRequest(HWND hWnd_sender, unsigned int pathHash, unsigned 
             statechk::errMsgBox(L"10-5", false);
             return FALSE;
         }
-        struct openlist lTmp = {};
-        lTmp.nCmdShow = nCmdShow;
-        lTmp.path = wsPath;
-        quFilesToOpen.push(lTmp);
     }
+    struct openlist lTmp = {};
+    lTmp.nCmdShow = nCmdShow;
+    lTmp.path = wsPath;
+    quFilesToOpen.push(lTmp);
     return TRUE;
 }
 
