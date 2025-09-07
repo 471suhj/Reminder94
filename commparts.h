@@ -10,5 +10,6 @@
 #include "versioninfo.h"
 #include "StateCheck.h"
 #include "mainwin.h"
+#include "settings.h"
 
 #endif

@@ -2,9 +2,10 @@
 #include <commctrl.h>
 #include <string>
 #include <stdexcept>
+#include <algorithm>
 #include "commparts.h"
 
-// error codes: CODE1; available from 2
+// error codes: CODE1; available from 3
 
 static void wndMainStartup(HWND);
 static void wndMainResize(HWND);
@@ -25,6 +26,16 @@ const mainwin& mainwin::operator=(const mainwin& mw){
 }
 
 mainwin::~mainwin(){
+    RECT rtWinCoor;
+    if (GetWindowRect(this->hWnd, &rtWinCoor)){
+        settings::winPosX = rtWinCoor.left;
+        settings::winPosY = rtWinCoor.top;
+        settings::winWidth = rtWinCoor.right - rtWinCoor.left;
+        settings::winHeight = rtWinCoor.bottom - rtWinCoor.top;
+        settings::winPosUseDefault = false;
+    } else {
+        statechk::errMsgBox(L"1-2", false, true);
+    }
 
 }
 
@@ -72,7 +83,15 @@ HWND mainwin::createWnd(const wchar_t* wndClass){
 }
 
 int mainwin::setupWnd(int nCmdShow){ // including showing the window
-
+    if (!settings::winPosUseDefault){
+        int xmin = GetSystemMetrics(SM_XVIRTUALSCREEN);
+        int ymin = GetSystemMetrics(SM_YVIRTUALSCREEN);
+        int posX = std::max(xmin - settings::winWidth + 10, settings::winPosX);
+        posX = std::min(posX, xmin + GetSystemMetrics(SM_CXVIRTUALSCREEN) + settings::winWidth - 10);
+        int posY = std::max(ymin - settings::winHeight + 10, settings::winPosY);
+        posY = std::min(posY, ymin + GetSystemMetrics(SM_CYVIRTUALSCREEN) + settings::winHeight - 10);
+        MoveWindow(this->hWnd, posX, posY, settings::winWidth, settings::winHeight, FALSE);
+    }
 
     if (!this->wsPath.empty()){
         std::wstring wsTitle = this->wsPath;

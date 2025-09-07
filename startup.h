@@ -11,6 +11,7 @@
 #define SETTINGS_SINGL_INST_FLD1 L"\\Comphy\\"
 #define SETTINGS_SINGL_INST_FLD2 L"Rem94\\"
 #define SETTINGS_SINGL_INST_FLE L"file00000"
+#define SETTINGS_GENERAL_FLE L"file00001"
 
 
 namespace startup {
@@ -29,6 +30,9 @@ namespace startup {
 
     HWND newDocument(std::wstring wsPath, HINSTANCE hInstance, const wchar_t *wcWndCls, int nCmdShow);
     HWND newDocument(HINSTANCE hInstance, const wchar_t *wcWndCls, int nCmdShow);
+
+    void readSettings();
+    void saveSettings();
 
     LRESULT CALLBACK MsgWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 

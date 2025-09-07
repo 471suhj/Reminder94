@@ -24,14 +24,23 @@ Note: -comctl32 is necessary for compilation without error.
 
 namespace statechk {
     void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum);
-    void ptrNullCheck(void *ptr);
     int cnvDPI(HWND hwnd_MAIN, int intPix);
-    void errMsgBox(std::wstring wsErr, bool bool_Exit);
+    void errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum = 0U);
     bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit); // overloading
     bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit);
-    
+
+    // available at statechk_Txt.cpp
     extern wchar_t wcAppName[];
 }
+    extern wchar_t* arrTxt[];
+
+// winmain, startup, statecheck
+#define TXT_1_DPIAWARE 100
+#define TXT_1_ERROR1 101
+#define TXT_1_ERROR2 102
+#define TXT_1_ERROR3 103
+#define TXT_1_ERROR4 104
+
 
 
 #endif

@@ -8,6 +8,7 @@
 #include <VersionHelpers.h>
 #include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 
+// error code for files: available from CODE5 excluding CODE10
 // error code: available from CODE2-3
 // NEED_TO_CHECK needs to be checked
 // WHAT_TO_LEARN denotes spots for previous critical errors
@@ -20,9 +21,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!
     */
     if (!SetProcessDPIAware())
-        {MessageBox(NULL, L"Process가 DPIAware로 설정되지 못함.", NULL, MB_OK);}
+        {MessageBox(NULL, arrTxt[TXT_1_DPIAWARE], NULL, MB_OK);}
 
     startup::setHInstance(hInstance);
+    startup::readSettings();
     // seed should be set only once
     std::srand(std::time(0));
     WM_CPH_SINGL_INST = RegisterWindowMessage(L"Rem94_CPH_SINGL_INST");
@@ -68,6 +70,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     }
 
     startup::checkIfNoneOpen();
+    
 
     // about showwindow: first call: supply with nCmdShow is ignored if STARTUPINFO is provided, 
     // else nCmdShow should be supplied.

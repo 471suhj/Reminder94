@@ -5,23 +5,12 @@
 #include "commparts.h"
 
 // error code: CODE4, available: 3
-
-wchar_t statechk::wcAppName[] = L"ComphyCat Reminder";
-
 void statechk::ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum)
 {
     if (hwnd_ctl == NULL){
-        std::wstring wsErrNum = L"4-1_";
+        std::wstring wsErrNum = L"4-1-";
         wsErrNum.append(wsCtlNum);
         errMsgBox(wsErrNum.c_str(), true);
-    }
-}
-
-void statechk::ptrNullCheck(void *ptr)
-{
-    if (ptr == NULL)
-    {
-        errMsgBox(L"4-2", false);
     }
 }
 
@@ -33,22 +22,32 @@ int statechk::cnvDPI(HWND hwnd_MAIN, int intPix){
     return retTmp;
 }
 
-void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit)
-{
-    std::wstring wsBegin = L"오류가 발생했습니다. (";
-    std::wstring wsEnd = L")";
-    std::wstring wsExit = L" 프로그램을 종료합니다.";
+void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum=0){
+    std::wstring wsBegin = arrTxt[TXT_1_ERROR1];
+    wsBegin.append(wsErr);
+    wsBegin.append(arrTxt[TXT_1_ERROR2]);
     if (bool_Exit){
-        wsEnd.append(wsExit);
-        wsBegin.append(wsErr);
-        wsBegin.append(wsEnd);
-        MessageBox(NULL, wsBegin.c_str(), wcAppName, MB_OK | MB_ICONSTOP);
-        PostQuitMessage(0);
-    } else {
-        wsBegin.append(wsErr);
-        wsBegin.append(wsEnd);
-        MessageBox(NULL, wsBegin.c_str(), wcAppName, MB_OK | MB_ICONSTOP);
+        wsBegin.append(arrTxt[TXT_1_ERROR3]);
     }
+
+    if (errnum){
+        errnum = GetLastError();
+    }
+    if (desc){
+        wchar_t errDesc[256];
+        FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+               NULL, errnum, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), 
+               errDesc, (sizeof(errDesc) / sizeof(wchar_t)), NULL);
+        wsBegin.append(arrTxt[TXT_1_ERROR4]);
+        wsBegin.append(errDesc);
+   }
+
+    MessageBox(NULL, wsBegin.c_str(), wcAppName, MB_OK | MB_ICONSTOP);
+
+    if (bool_Exit){
+        PostQuitMessage(0);
+    }
+
 }
 
 bool statechk::errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit){ // overloading
