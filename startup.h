@@ -8,11 +8,9 @@
 #define ALLOWED_TIME_INTERVAL 30 // allowed time in seconds until unresponded hwnd hashes are deleted
 #define DATA_PATH 51 // ensures that COPYDATA contains file path in the data part
 
-#define SETTINGS_SINGL_INST_FLD L"\\Comphy\\Rem94\\"
 #define SETTINGS_SINGL_INST_FLD1 L"\\Comphy\\"
 #define SETTINGS_SINGL_INST_FLD2 L"Rem94\\"
 #define SETTINGS_SINGL_INST_FLE L"file00000"
-#define SETTINGS_SINGL_INST_LEN ((sizeof(SETTINGS_SINGL_INST_FLD) + sizeof(SETTINGS_SINGL_INST_FLD)) / 2 + 10)
 
 
 namespace startup {

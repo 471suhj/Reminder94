@@ -105,12 +105,14 @@ bool startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
     if (!boolCreatedMutex) {CreateMutex(NULL, TRUE, APP_GUID);}
     if ((!boolCreatedMutex) && (GetLastError() == ERROR_ALREADY_EXISTS)){
         static_assert(IS_DEBUG); // need to add mutex for control
-        wchar_t wcfilepath[MAX_PATH + SETTINGS_SINGL_INST_LEN] = L"error";
+        wchar_t wcfilepath[MAX_PATH] = L"error";
         size_t szPathLen = 0; // not checked
         _wgetenv_s(&szPathLen, wcfilepath, MAX_PATH, L"APPDATA"); // number: 1 even for wide. sizeof: 2 for wide
-        wcsncat(wcfilepath, SETTINGS_SINGL_INST_FLD, sizeof(SETTINGS_SINGL_INST_FLD) / 2 + 2);
-        wcsncat(wcfilepath, SETTINGS_SINGL_INST_FLE, sizeof(SETTINGS_SINGL_INST_FLE) / 2 + 2);     
-        FILE *fp_mutex = _wfopen(wcfilepath, L"rb");
+        std::wstring wsPath(wcfilepath);
+        wsPath.append(SETTINGS_SINGL_INST_FLD1);
+        wsPath.append(SETTINGS_SINGL_INST_FLD2);
+        wsPath.append(SETTINGS_SINGL_INST_FLE);
+        FILE *fp_mutex = _wfopen(wsPath.c_str(), L"rb");
         if (!fp_mutex){
             return true;
         }
@@ -184,15 +186,16 @@ bool startup::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
         return false;
     } else {
         if (!boolCreatedMutex){
-            wchar_t wcfilepath[MAX_PATH + SETTINGS_SINGL_INST_LEN] = L"error";
+            wchar_t wcfilepath[MAX_PATH] = L"error";
             size_t szPathLen = 0; // not checked
             _wgetenv_s(&szPathLen, wcfilepath, MAX_PATH, L"APPDATA"); // number: 1 even for wide. sizeof: 2 for wide
-            wcsncat(wcfilepath, SETTINGS_SINGL_INST_FLD1, sizeof(SETTINGS_SINGL_INST_FLD1) / 2 + 2);
-            CreateDirectoryW(wcfilepath, NULL);
-            wcsncat(wcfilepath, SETTINGS_SINGL_INST_FLD2, sizeof(SETTINGS_SINGL_INST_FLD2) / 2 + 2);
-            CreateDirectoryW(wcfilepath, NULL);
-            wcsncat(wcfilepath, SETTINGS_SINGL_INST_FLE, sizeof(SETTINGS_SINGL_INST_FLE) / 2 + 2);
-            FILE *fp_mutex = _wfopen(wcfilepath, L"wb");
+            std::wstring wsPath(wcfilepath);
+            wsPath.append(SETTINGS_SINGL_INST_FLD1);
+            CreateDirectoryW(wsPath.c_str(), NULL);
+            wsPath.append(SETTINGS_SINGL_INST_FLD2);
+            CreateDirectoryW(wsPath.c_str(), NULL);
+            wsPath.append(SETTINGS_SINGL_INST_FLE);
+            FILE *fp_mutex = _wfopen(wsPath.c_str(), L"wb");
             if (!fp_mutex){
                 statechk::errMsgBox(L"10-8", false);
 

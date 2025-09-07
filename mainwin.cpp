@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <string>
+#include <stdexcept>
 #include "commparts.h"
 
 // error codes: CODE1; available from 2
@@ -14,6 +15,19 @@ mainwin::mainwin(HINSTANCE hInstance): hInstance(hInstance), hWnd(NULL), wsPath(
 mainwin::mainwin(HINSTANCE hInstance, std::wstring wsPath): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring(wsPath)){
 }
 
+mainwin::mainwin(const mainwin& mw){
+    throw std::logic_error("Copy constructing class mainwin is not supported");
+}
+
+const mainwin& mainwin::operator=(const mainwin& mw){
+    throw std::logic_error("Assigning class mainwin is not supported");
+    return *this;
+}
+
+mainwin::~mainwin(){
+
+}
+
 
 void startup::registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
     WNDCLASSEX wcMain = {};
@@ -25,7 +39,7 @@ void startup::registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
     wcMain.lpszClassName = wcClsName;
     wcMain.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
     wcMain.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
-    wcMain.hCursor = LoadCursor(hInstance, IDC_ARROW);
+    wcMain.hCursor = LoadCursor(NULL, IDC_ARROW); // needs to be null to load standard!
 
     if (!RegisterClassEx(&wcMain)){
         statechk::errMsgBox(L"1-1", true);
@@ -58,9 +72,22 @@ HWND mainwin::createWnd(const wchar_t* wndClass){
 }
 
 int mainwin::setupWnd(int nCmdShow){ // including showing the window
+
+
+    if (!this->wsPath.empty()){
+        std::wstring wsTitle = this->wsPath;
+        wsTitle.append(L" - ");
+        wsTitle.append(statechk::wcAppName);
+        SetWindowTextW(this->hWnd, wsTitle.c_str());
+    }
+
     ShowWindow(this->hWnd, nCmdShow); // write ifs for checking errors!!
-    SetWindowTextW(this->hWnd, this->wsPath.c_str());
     return 0;
+}
+
+int mainwin::initControl(){
+    
+    return 1;
 }
 
 LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
