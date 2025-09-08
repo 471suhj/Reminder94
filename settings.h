@@ -11,11 +11,13 @@ namespace settings {
 
     extern const char *arrSetting[];
 
-    extern bool winPosUseDefault = true;
+    extern bool winPosUseDefault;
+    extern bool winPosUsed;
     extern int winPosX;
     extern int winPosY;
     extern int winWidth;
     extern int winHeight;
+    extern int winMaxim;
 
     extern std::wstring dirSave;
 }

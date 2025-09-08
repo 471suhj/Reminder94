@@ -16,7 +16,7 @@
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
-    
+    startup::setTxt();
     /*
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!
     */

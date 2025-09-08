@@ -361,7 +361,8 @@ HWND startup::newDocument(HINSTANCE hInstance, const wchar_t *wcWndCls, int nCmd
 
 void startup::readSettings(){
     wchar_t wcfilepath[MAX_PATH] = L"error";
-    _wgetenv_s(NULL, wcfilepath, MAX_PATH, L"APPDATA");
+    size_t szRead = 0;
+    _wgetenv_s(&szRead, wcfilepath, MAX_PATH, L"APPDATA");
     std::wstring wsPath(L"\\\\?\\");
     wsPath.append(wcfilepath);
     wsPath.append(SETTINGS_SINGL_INST_FLD1);
@@ -371,8 +372,9 @@ void startup::readSettings(){
     HANDLE hSettings = CreateFileW(wsPath.c_str(), GENERIC_READ, 
     FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL); // write blocked to prevent corruption
     if (hSettings == INVALID_HANDLE_VALUE){
-        if (GetLastError() != ERROR_FILE_NOT_FOUND){
-            statechk::errMsgBox(L"10-10", false, true);
+        DWORD dwErr = GetLastError();
+        if ( dwErr != ERROR_FILE_NOT_FOUND){
+            statechk::errMsgBox(L"10-10", false, true, dwErr);
         }
     } else {
         unsigned long long lluID = 0;
@@ -380,7 +382,7 @@ void startup::readSettings(){
         if (!ReadFile(hSettings, &lluID, sizeof(unsigned long long), &dwBytesRead, NULL)){
             statechk::errMsgBox(L"10-11", false, true);
         } else if (dwBytesRead < sizeof(unsigned long long)){
-            statechk::errMsgBox(L"10-13", false);
+            statechk::errMsgBox(L"10-13-1", false);
         } else if (lluID != APP_SETTINGSFILE_ID){
             static_assert(2^64 > APP_SETTINGSFILE_ID);
             statechk::errMsgBox(L"10-14", false);
@@ -391,7 +393,7 @@ void startup::readSettings(){
                 cItmName[intNameBytes] = '\0';
                 static_assert(sizeof(char) == 1);
                 if (!ReadFile(hSettings, cItmName, intNameBytes, &dwBytesRead, NULL)){
-                    statechk::errMsgBox(L"10-13", false);
+                    statechk::errMsgBox(L"10-13-2", false);
                     break;
                 }
                 if (!dwBytesRead){
@@ -421,7 +423,8 @@ void startup::readSettings(){
 
 void startup::saveSettings(){
     wchar_t wcfilepath[MAX_PATH] = L"error";
-    _wgetenv_s(NULL, wcfilepath, MAX_PATH, L"APPDATA");
+    size_t szRead = 0;
+    _wgetenv_s(&szRead, wcfilepath, MAX_PATH, L"APPDATA");
     std::wstring wsPath(L"\\\\?\\");
     wsPath.append(wcfilepath);
     wsPath.append(SETTINGS_SINGL_INST_FLD1);
@@ -433,8 +436,9 @@ void startup::saveSettings(){
     HANDLE hSettings = CreateFileW(wsPath.c_str(), GENERIC_WRITE, 
     0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hSettings == INVALID_HANDLE_VALUE){
-        if (GetLastError() != ERROR_FILE_NOT_FOUND){
-            statechk::errMsgBox(L"10-10", false, true);
+        DWORD dwErr = GetLastError();
+        if (dwErr != ERROR_FILE_NOT_FOUND){
+            statechk::errMsgBox(L"10-15-8", false, true, dwErr);
         }
     } else {
         unsigned long long lluID = APP_SETTINGSFILE_ID;
@@ -468,7 +472,7 @@ void startup::saveSettings(){
             }
         }
         if (!CloseHandle(hSettings)){
-            statechk::errMsgBox(L"10-15-6", false, true);
+            statechk::errMsgBox(L"10-15-7", false, true);
         }
     }
 }

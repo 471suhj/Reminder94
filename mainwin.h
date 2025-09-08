@@ -16,13 +16,18 @@ public:
     
     HWND createWnd(const wchar_t* wndClass);
     int setupWnd(int nCmdShow);
+    void wndResize(WPARAM wParam, LPARAM lParam);
+    void wndMove(WPARAM wParam, LPARAM lParam);
 
 private:
     HINSTANCE hInstance;
     HWND hWnd;
     std::wstring wsPath;
+    bool fullysetup = false;
 
     int initControl();
+    void setupWndLoc();
+    void saveWndSize();
 };
 
 LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);

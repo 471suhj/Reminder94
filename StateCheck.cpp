@@ -22,7 +22,7 @@ int statechk::cnvDPI(HWND hwnd_MAIN, int intPix){
     return retTmp;
 }
 
-void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum=0){
+void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc/*=false*/, DWORD errnum/*=0*/){
     std::wstring wsBegin = arrTxt[TXT_1_ERROR1];
     wsBegin.append(wsErr);
     wsBegin.append(arrTxt[TXT_1_ERROR2]);
@@ -54,7 +54,7 @@ bool statechk::errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit){ // overlo
     if(BL){
         return true;
     } else {
-        errMsgBox(wsErr, bool_Exit);
+        errMsgBox(wsErr, bool_Exit, true);
         return false;
     }
 }

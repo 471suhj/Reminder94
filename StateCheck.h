@@ -1,6 +1,8 @@
 #ifndef STATECHECK_H
 #define STATECHECK_H
 
+#include <windows.h>
+#include <string>
 
 /* 
 Minimum Required OS: Windows 8.1
@@ -25,15 +27,20 @@ Note: -comctl32 is necessary for compilation without error.
 namespace statechk {
     void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum);
     int cnvDPI(HWND hwnd_MAIN, int intPix);
-    void errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum = 0U);
+    void errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum = 0);
     bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit); // overloading
     bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit);
 
     // available at statechk_Txt.cpp
     extern wchar_t wcAppName[];
 }
-    extern wchar_t* arrTxt[];
 
+namespace startup {
+    void setTxt();
+}
+    extern const wchar_t* arrTxt[];
+
+#define TXT_MAX_CNT 120
 // winmain, startup, statecheck
 #define TXT_1_DPIAWARE 100
 #define TXT_1_ERROR1 101

@@ -5,10 +5,7 @@
 #include <algorithm>
 #include "commparts.h"
 
-// error codes: CODE1; available from 3
-
-static void wndMainStartup(HWND);
-static void wndMainResize(HWND);
+// error codes: CODE1; available from 5
 
 mainwin::mainwin(HINSTANCE hInstance): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring()) {
 }
@@ -26,16 +23,6 @@ const mainwin& mainwin::operator=(const mainwin& mw){
 }
 
 mainwin::~mainwin(){
-    RECT rtWinCoor;
-    if (GetWindowRect(this->hWnd, &rtWinCoor)){
-        settings::winPosX = rtWinCoor.left;
-        settings::winPosY = rtWinCoor.top;
-        settings::winWidth = rtWinCoor.right - rtWinCoor.left;
-        settings::winHeight = rtWinCoor.bottom - rtWinCoor.top;
-        settings::winPosUseDefault = false;
-    } else {
-        statechk::errMsgBox(L"1-2", false, true);
-    }
 
 }
 
@@ -63,7 +50,7 @@ HWND mainwin::createWnd(const wchar_t* wndClass){
     // Create the window.
     HWND hWnd_main = NULL;
 
-    hWnd_main = CreateWindowEx(
+    hWnd_main = CreateWindowExW(
         0,                                 // Optional window styles.
         wndClass,            // Window class
         statechk::wcAppName, // Window text
@@ -82,16 +69,40 @@ HWND mainwin::createWnd(const wchar_t* wndClass){
     return hWnd_main;
 }
 
-int mainwin::setupWnd(int nCmdShow){ // including showing the window
+void mainwin::setupWndLoc(){
     if (!settings::winPosUseDefault){
-        int xmin = GetSystemMetrics(SM_XVIRTUALSCREEN);
-        int ymin = GetSystemMetrics(SM_YVIRTUALSCREEN);
-        int posX = std::max(xmin - settings::winWidth + 10, settings::winPosX);
-        posX = std::min(posX, xmin + GetSystemMetrics(SM_CXVIRTUALSCREEN) + settings::winWidth - 10);
-        int posY = std::max(ymin - settings::winHeight + 10, settings::winPosY);
-        posY = std::min(posY, ymin + GetSystemMetrics(SM_CYVIRTUALSCREEN) + settings::winHeight - 10);
-        MoveWindow(this->hWnd, posX, posY, settings::winWidth, settings::winHeight, FALSE);
+        int winWidth = std::max(settings::winWidth, GetSystemMetrics(SM_CXMINTRACK));
+        int winHeight = std::max(settings::winHeight, GetSystemMetrics(SM_CYMINTRACK));
+        int intDiff = statechk::cnvDPI(this->hWnd, 25);
+        if (settings::winPosUsed){
+            settings::winPosX += intDiff;
+            settings::winPosY += intDiff;
+        } else {
+            settings::winPosUsed = true;
+        }
+
+        MoveWindow(this->hWnd, settings::winPosX, settings::winPosY, winWidth, winHeight, FALSE);
+
+        HMONITOR hMon = MonitorFromWindow(this->hWnd, MONITOR_DEFAULTTONEAREST);
+        MONITORINFO mi = {};
+        mi.cbSize = sizeof(MONITORINFO);
+        if (statechk::errMsgChk(GetMonitorInfoW(hMon, &mi), L"1-4", false)){
+            if (mi.rcWork.right < settings::winPosX + winWidth){
+                settings::winPosX = mi.rcWork.left;
+            }
+            if (mi.rcWork.bottom < settings::winPosY + winHeight){
+                settings::winPosY = mi.rcWork.top;
+            }
+            MoveWindow(this->hWnd, settings::winPosX, settings::winPosY, winWidth, winHeight, FALSE);
+        }
+
     }
+
+}
+
+int mainwin::setupWnd(int nCmdShow){ // including showing the window
+    this->setupWndLoc();
+    this->initControl();
 
     if (!this->wsPath.empty()){
         std::wstring wsTitle = this->wsPath;
@@ -101,6 +112,13 @@ int mainwin::setupWnd(int nCmdShow){ // including showing the window
     }
 
     ShowWindow(this->hWnd, nCmdShow); // write ifs for checking errors!!
+    if ((nCmdShow == SW_SHOWNORMAL) || (nCmdShow == SW_SHOW) || (nCmdShow == SW_SHOWDEFAULT)){
+        if ((!settings::winPosUseDefault) && settings::winMaxim){
+            ShowWindow(this->hWnd, SW_SHOWMAXIMIZED); // write ifs for checking errors!!
+        }
+    }
+    this->fullysetup = true;
+
     return 0;
 }
 
@@ -109,15 +127,46 @@ int mainwin::initControl(){
     return 1;
 }
 
+void mainwin::saveWndSize(){
+    RECT rtWinCoor;
+    if (GetWindowRect(this->hWnd, &rtWinCoor)){
+        settings::winPosX = rtWinCoor.left; // pos & widthheight should be changed together to cope with usedefault.
+        settings::winPosY = rtWinCoor.top;
+        settings::winWidth = rtWinCoor.right - rtWinCoor.left;
+        settings::winHeight = rtWinCoor.bottom - rtWinCoor.top;
+        settings::winPosUseDefault = false;
+    } else {
+        statechk::errMsgBox(L"1-2", false, true);
+    }
+}
+
+void mainwin::wndResize(WPARAM wParam, LPARAM lParam){
+    if (this->fullysetup){
+        if (wParam == SIZE_MAXIMIZED){
+            settings::winMaxim = 1;
+        } else if (!wParam){ // restored
+            settings::winMaxim = 0;
+            this->saveWndSize();
+        }
+    } else if (!wParam) {
+            this->saveWndSize();
+    }
+}
+
+void mainwin::wndMove(WPARAM wParam, LPARAM lParam){ // also called when resize occurs, including minimizing
+    WINDOWPLACEMENT wp = {};
+    wp.length = sizeof(WINDOWPLACEMENT);
+    if (statechk::errMsgChk(GetWindowPlacement(this->hWnd, &wp), L"1-3", false)){
+        if (wp.showCmd == SW_SHOWNORMAL){ // not when minimized
+            this->saveWndSize();
+        }
+    }
+}
+
 LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     switch (uMsg) // 반드시 return 0;을 쓰도록 한다!!
     {
-        case WM_CREATE:
-        {
-            wndMainStartup(hWnd);
-            return 0;
-        }
         case WM_DESTROY:
         {
             startup::wndClosed(hWnd);
@@ -125,8 +174,13 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         }
         case WM_SIZE:
         {
-            wndMainResize(hWnd);
-            return 0;
+            startup::getMainWin(hWnd)->wndResize(wParam, lParam);
+            return DefWindowProc(hWnd, uMsg, wParam, lParam);
+        }
+        case WM_WINDOWPOSCHANGED:
+        {
+            startup::getMainWin(hWnd)->wndMove(wParam, lParam);
+            return DefWindowProc(hWnd, uMsg, wParam, lParam);
         }
         case WM_PAINT:
         {
@@ -147,12 +201,4 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
             return DefWindowProc(hWnd, uMsg, wParam, lParam);
         }
     }
-}
-
-static void wndMainStartup(HWND hWnd){
-
-}
-
-static void wndMainResize(HWND hWnd){
-
 }
