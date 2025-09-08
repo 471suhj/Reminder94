@@ -3,7 +3,7 @@
 #include <windows.h>
 
 namespace startup{
-    void registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName);
+    void registMainWndCls(HINSTANCE hInstance);
 }
 
 class mainwin {
@@ -29,6 +29,8 @@ private:
     int initControl();
     void setupWndLoc();
     void saveWndSize();
+
+    static BOOL CALLBACK setFont(_In_ HWND hWnd, _In_ LPARAM lParam);
 };
 
 LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);

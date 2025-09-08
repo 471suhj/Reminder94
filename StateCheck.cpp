@@ -5,6 +5,9 @@
 #include "commparts.h"
 
 // error code: CODE4, available: 3
+
+static int intDPIScale = 1;
+
 void statechk::ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum)
 {
     if (hwnd_ctl == NULL){
@@ -14,12 +17,21 @@ void statechk::ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum)
     }
 }
 
-//createwindowex 이후에만 사용해야함!!!
-int statechk::cnvDPI(HWND hwnd_MAIN, int intPix){
-    HDC hdc = GetDC(hwnd_MAIN);
+void statechk::resetDPI(HWND hWnd){
+    HDC hdc = GetDC(hWnd);
+    intDPIScale = GetDeviceCaps(hdc, LOGPIXELSX) / 96;
+    ReleaseDC(hWnd, hdc);
+}
+
+int statechk::cnvDPI(HWND hWnd, int intPix){ // overload
+    HDC hdc = GetDC(hWnd);
     int retTmp = (intPix * GetDeviceCaps(hdc, LOGPIXELSX) / 96);
-    ReleaseDC(hwnd_MAIN, hdc);
+    ReleaseDC(hWnd, hdc);
     return retTmp;
+}
+
+int statechk::cnvDPI(int intPix){ // overload
+    return intPix * intDPIScale;
 }
 
 void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc/*=false*/, DWORD errnum/*=0*/){

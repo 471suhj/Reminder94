@@ -10,8 +10,8 @@ IDN_MNUMAIN MENUEX
 {
     POPUP "&File"
     {
-        MENUITEM "&New", ID_MI_NEW
-        MENUITEM "&Open", ID_MI_OPEN
+        MENUITEM L"&New", ID_MI_NEW
+        MENUITEM L"&Open", ID_MI_OPEN
         MENUITEM "&Save", ID_MI_SAVE
         MENUITEM "Save &As...", ID_MI_SAVEAS
         MENUITEM SEPARATOR

@@ -17,13 +17,16 @@
 namespace startup {
 
     extern const wchar_t *wcMainWndCls;
+    extern const wchar_t *wcMsgWndCls;
 
     void setHInstance(HINSTANCE); // for inevitable cases only
+    void setMessages();
+    void registControls();
     mainwin *getMainWin(HWND hWnd);
     void checkIfNoneOpen();
 
-    ATOM registMsgWndCls(HINSTANCE hInstance, const wchar_t *wcClsName);
-    HWND createMsgWnd(const wchar_t* wcWndClass, HINSTANCE hInstance);
+    ATOM registMsgWndCls(HINSTANCE hInstance);
+    HWND createMsgWnd(HINSTANCE hInstance);
     bool ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow);
 
     int wndClosed(HWND hWnd);

@@ -34,24 +34,15 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     startup::readSettings();
     // seed should be set only once
     std::srand(std::time(0));
-    WM_CPH_SINGL_INST = RegisterWindowMessage(L"Rem94_CPH_SINGL_INST");
-    WM_CPH_DOCOPEN = RegisterWindowMessage(L"Rem94_CPH_CPH_DOCOPEN");
-    WM_CPH_GET_FOCUS = RegisterWindowMessage(L"Rem94_GET_FOCUS");
+    startup::setMessages();
+    startup::registControls();
+   
+    startup::registMsgWndCls(hInstance);
+    HWND hWndMsg = startup::createMsgWnd(hInstance);
+    statechk::errMsgChk(hWndMsg, L"2-2", true, false);
+    statechk::resetDPI(hWndMsg);
 
-    INITCOMMONCONTROLSEX icc = {};
-    icc.dwSize = sizeof(INITCOMMONCONTROLSEX);
-    icc.dwICC = ICC_STANDARD_CLASSES;
-    
-    statechk::errMsgChk(InitCommonControlsEx(&icc), L"2-3", true, true);
-    
-    const wchar_t MSG_WNDCLASS_NAME[] = L"MsgWndCls";
-    startup::registMsgWndCls(hInstance, MSG_WNDCLASS_NAME);
-    HWND hWndMsg = startup::createMsgWnd(MSG_WNDCLASS_NAME, hInstance);
-    if (!hWndMsg) {statechk::errMsgBox(L"2-2", true);}
-    const wchar_t MAIN_WINDOWCLASS_NAME[] = L"MainWndCls";
-    startup::wcMainWndCls = L"MainWndCls";
-
-    startup::registMainWndCls(hInstance, MAIN_WINDOWCLASS_NAME);
+    startup::registMainWndCls(hInstance); // mainwin.cpp
 
     int intArgCnt = 0;
     LPWSTR *argv = CommandLineToArgvW(pCmdLine, &intArgCnt); // must be freed manually with LocalFree
@@ -62,7 +53,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
         if (argv[i][0] == L'-'){
             // deal with modes
         } else if (startup::ensureSingleInstance(argv[i], hWndMsg, nCmdShow)){ // need to open it myself; careful: one process must end before starting another.
-            if (startup::newDocument(argv[i], hInstance, MAIN_WINDOWCLASS_NAME, nCmdShow)){
+            if (startup::newDocument(argv[i], hInstance, startup::wcMainWndCls, nCmdShow)){
                 boolSuccessOpening = true;
             }
         } else {
@@ -76,7 +67,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
     if (!boolSuccessOpening){
         if (startup::ensureSingleInstance(NULL, hWndMsg, nCmdShow)){
-            if(!startup::newDocument(hInstance, MAIN_WINDOWCLASS_NAME, nCmdShow)){
+            if(!startup::newDocument(hInstance, startup::wcMainWndCls, nCmdShow)){
                 statechk::errMsgBox(L"2-1", true);
             }
         } 
@@ -84,7 +75,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
     startup::checkIfNoneOpen();
     
-
     // about showwindow: first call: supply with nCmdShow is ignored if STARTUPINFO is provided, 
     // else nCmdShow should be supplied.
     // subsequent calls: can supply other values

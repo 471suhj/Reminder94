@@ -5,7 +5,7 @@
 #include <algorithm>
 #include "commparts.h"
 
-// error codes: CODE1; available from 6
+// error codes: CODE1; available from 7
 
 mainwin::mainwin(HINSTANCE hInstance): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring()) {
 }
@@ -27,14 +27,14 @@ mainwin::~mainwin(){
 }
 
 
-void startup::registMainWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
+void startup::registMainWndCls(HINSTANCE hInstance){
     WNDCLASSEX wcMain = {};
 
     wcMain.cbSize = sizeof(WNDCLASSEX); // set this before calling GetClassInfoEx
     wcMain.lpfnWndProc = MainWindowProc;
     wcMain.hInstance = hInstance;
     wcMain.style = CS_DBLCLKS;
-    wcMain.lpszClassName = wcClsName;
+    wcMain.lpszClassName = startup::wcMainWndCls;
     wcMain.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
     wcMain.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
     wcMain.hCursor = LoadCursor(NULL, IDC_ARROW); // needs to be null to load standard!
@@ -127,10 +127,22 @@ int mainwin::setupWnd(int nCmdShow){ // including showing the window
     return 0;
 }
 
+BOOL CALLBACK mainwin::setFont(_In_ HWND hWnd, _In_ LPARAM lParam){
+    SendMessage(hWnd, WM_SETFONT, (WPARAM) lParam, 0);
+    return TRUE; // to continue enumerating
+}
+
 int mainwin::initControl(){
     // make sure initcommoncontrolsex is called first in wWinMain!
+    NONCLIENTMETRICSW ncm = {};
+    ncm.cbSize = sizeof(ncm);
+    SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, 0, &ncm, 0);
+    HFONT hft = CreateFontIndirectW(&(ncm.lfMenuFont));
+    statechk::errMsgChk(hft, L"1-6", false, true);
+
     CreateWindowW(L"BUTTON", L"주기적 표시", WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
     0, 0, statechk::cnvDPI(this->hWnd, 200), statechk::cnvDPI(this->hWnd, 50), this->hWnd, NULL, this->hInstance, NULL);
+    EnumChildWindows(this->hWnd, (WNDENUMPROC) (mainwin::setFont), (LPARAM) hft);
     return 1;
 }
 

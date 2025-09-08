@@ -18,7 +18,9 @@
 
 namespace statechk {
     void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum);
-    int cnvDPI(HWND hwnd_MAIN, int intPix);
+    void resetDPI(HWND hWnd);
+    int cnvDPI(HWND hWnd, int intPix);
+    int cnvDPI(int intPix);
     void errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum = 0);
     bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit, bool desc=true); // overloading
     bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit, bool desc=false);
@@ -34,7 +36,6 @@ namespace startup {
 
 #define TXT_MAX_CNT 120
 // winmain, startup, statecheck
-#define TXT_1_DPIAWARE 100
 #define TXT_1_ERROR1 101
 #define TXT_1_ERROR2 102
 #define TXT_1_ERROR3 103

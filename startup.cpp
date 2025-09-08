@@ -4,12 +4,14 @@
 #include <queue>
 #include <ctime>
 #include <stdexcept>
+#include <commctrl.h>
 #include "commparts.h"
 
 // extra caution: deleting class mainwin objects
 // error code: CODE10; available: from 16
 
-const wchar_t *startup::wcMainWndCls = NULL;
+const wchar_t *startup::wcMainWndCls = L"MainWndCls";
+const wchar_t *startup::wcMsgWndCls = L"MsgWndCls";
 static bool boolDocOpened = true; // turns to false only with checkIfNoneOpen
 
 struct hWndTimeOut {
@@ -51,6 +53,19 @@ void startup::setHInstance(HINSTANCE hInstance){
     startup_hInstance = hInstance;
 }
 
+void startup::setMessages(){
+    WM_CPH_SINGL_INST = RegisterWindowMessage(L"Rem94_CPH_SINGL_INST");
+    WM_CPH_DOCOPEN = RegisterWindowMessage(L"Rem94_CPH_CPH_DOCOPEN");
+    WM_CPH_GET_FOCUS = RegisterWindowMessage(L"Rem94_GET_FOCUS");
+}
+
+void startup::registControls(){
+    INITCOMMONCONTROLSEX icc = {};
+    icc.dwSize = sizeof(INITCOMMONCONTROLSEX);
+    icc.dwICC = ICC_STANDARD_CLASSES;    
+    statechk::errMsgChk(InitCommonControlsEx(&icc), L"2-3", true, true);
+}
+
 mainwin* startup::getMainWin(HWND hWnd){
     if (!umOpenDocs.count(hWnd)){
         throw std::range_error("invalid hWnd");
@@ -65,14 +80,14 @@ void startup::checkIfNoneOpen(){
     }
 }
 
-ATOM startup::registMsgWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
+ATOM startup::registMsgWndCls(HINSTANCE hInstance){
     WNDCLASS wcMsg = {};
 
     wcMsg.style = 0;
     wcMsg.lpfnWndProc = startup::MsgWndProc;
     wcMsg.hInstance = hInstance;
     wcMsg.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
-    wcMsg.lpszClassName = wcClsName;
+    wcMsg.lpszClassName = startup::wcMsgWndCls;
 
     ATOM atmWcMsg = RegisterClass(&wcMsg);
     if (!atmWcMsg){statechk::errMsgBox(L"10-6", true);}
@@ -80,12 +95,12 @@ ATOM startup::registMsgWndCls(HINSTANCE hInstance, const wchar_t *wcClsName){
     return atmWcMsg;
 }
 
-HWND startup::createMsgWnd(const wchar_t* wcWndClass, HINSTANCE hInstance){
+HWND startup::createMsgWnd(HINSTANCE hInstance){
     HWND hwndMsgWnd;
 
     hwndMsgWnd = CreateWindowEx(
         0,                                 // Optional window styles.
-        wcWndClass,            // Window class
+        startup::wcMsgWndCls,            // Window class
         NULL, // Window text
         0,               // Window style
         // Size and position
