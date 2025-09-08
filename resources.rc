@@ -1,4 +1,5 @@
 #include "resources.h"
+#include <winuser.h> // https://stackoverflow.com/questions/20255591/manifest-being-ignored-in-mingw-app
 
 IDM_MANIFEST RT_MANIFEST "Reminder94.exe.manifest" // https://stackoverflow.com/questions/44030618/embedding-manifest-to-exe-file
 IDI_ICOMAIN ICON "aam4.ico"

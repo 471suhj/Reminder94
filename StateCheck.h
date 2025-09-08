@@ -4,14 +4,6 @@
 #include <windows.h>
 #include <string>
 
-/* 
-Minimum Required OS: Windows 8.1
-Other info regarding Supported Environments:
-setprocessdpiaware: Windows Vista or higher
-
-Note: -comctl32 is necessary for compilation without error.
-*/
-
 // Control numbers: available from 
 
 // 언제든 사용하도록 지우지 말 것!!
@@ -28,8 +20,8 @@ namespace statechk {
     void ctlCreatedCheck(HWND hwnd_ctl, std::wstring wsCtlNum);
     int cnvDPI(HWND hwnd_MAIN, int intPix);
     void errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum = 0);
-    bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit); // overloading
-    bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit);
+    bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit, bool desc=true); // overloading
+    bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit, bool desc=false);
 
     // available at statechk_Txt.cpp
     extern wchar_t wcAppName[];

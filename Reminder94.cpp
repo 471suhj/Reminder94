@@ -6,10 +6,16 @@
 #include <string> // std::wstring
 #include <ctime> // std::time
 #include <VersionHelpers.h>
+#include <commctrl.h>
 #include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
 
+/* 
+Minimum Required OS: Windows 8.1
+Note: -comctl32 is necessary for compilation without error.
+*/
+
 // error code for files: available from CODE5 excluding CODE10
-// error code: available from CODE2-3
+// error code: available from CODE2-4
 // NEED_TO_CHECK needs to be checked
 // WHAT_TO_LEARN denotes spots for previous critical errors
 // NOT designed for multi-threading, may contain atomicity problems
@@ -20,8 +26,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     /*
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!
     */
-    if (!SetProcessDPIAware())
-        {MessageBox(NULL, arrTxt[TXT_1_DPIAWARE], NULL, MB_OK);}
+    //if (!SetProcessDPIAware())
+    //    {MessageBox(NULL, arrTxt[TXT_1_DPIAWARE], NULL, MB_OK);}
+    // https://stackoverflow.com/questions/76038777/scale-fonts-in-common-controls-for-dpi-aware-applications
 
     startup::setHInstance(hInstance);
     startup::readSettings();
@@ -31,6 +38,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     WM_CPH_DOCOPEN = RegisterWindowMessage(L"Rem94_CPH_CPH_DOCOPEN");
     WM_CPH_GET_FOCUS = RegisterWindowMessage(L"Rem94_GET_FOCUS");
 
+    INITCOMMONCONTROLSEX icc = {};
+    icc.dwSize = sizeof(INITCOMMONCONTROLSEX);
+    icc.dwICC = ICC_STANDARD_CLASSES;
+    
+    statechk::errMsgChk(InitCommonControlsEx(&icc), L"2-3", true, true);
+    
     const wchar_t MSG_WNDCLASS_NAME[] = L"MsgWndCls";
     startup::registMsgWndCls(hInstance, MSG_WNDCLASS_NAME);
     HWND hWndMsg = startup::createMsgWnd(MSG_WNDCLASS_NAME, hInstance);

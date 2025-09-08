@@ -5,7 +5,7 @@
 #include <algorithm>
 #include "commparts.h"
 
-// error codes: CODE1; available from 5
+// error codes: CODE1; available from 6
 
 mainwin::mainwin(HINSTANCE hInstance): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring()) {
 }
@@ -50,11 +50,16 @@ HWND mainwin::createWnd(const wchar_t* wndClass){
     // Create the window.
     HWND hWnd_main = NULL;
 
+    DWORD dwMaxim = 0;
+        if ((!settings::winPosUseDefault) && settings::winMaxim){
+            dwMaxim = WS_MAXIMIZE;
+        }
+
     hWnd_main = CreateWindowExW(
         0,                                 // Optional window styles.
         wndClass,            // Window class
         statechk::wcAppName, // Window text
-        WS_OVERLAPPEDWINDOW,               // Window style
+        WS_OVERLAPPEDWINDOW | dwMaxim,               // Window style
         // Size and position
         CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
         NULL,      // Parent window
@@ -123,7 +128,9 @@ int mainwin::setupWnd(int nCmdShow){ // including showing the window
 }
 
 int mainwin::initControl(){
-    
+    // make sure initcommoncontrolsex is called first in wWinMain!
+    CreateWindowW(L"BUTTON", L"주기적 표시", WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
+    0, 0, statechk::cnvDPI(this->hWnd, 200), statechk::cnvDPI(this->hWnd, 50), this->hWnd, NULL, this->hInstance, NULL);
     return 1;
 }
 
@@ -156,11 +163,15 @@ void mainwin::wndResize(WPARAM wParam, LPARAM lParam){
 void mainwin::wndMove(WPARAM wParam, LPARAM lParam){ // also called when resize occurs, including minimizing
     WINDOWPLACEMENT wp = {};
     wp.length = sizeof(WINDOWPLACEMENT);
-    if (statechk::errMsgChk(GetWindowPlacement(this->hWnd, &wp), L"1-3", false)){
+    if (statechk::errMsgChk(GetWindowPlacement(this->hWnd, &wp), L"1-3", false)){ //// err
         if (wp.showCmd == SW_SHOWNORMAL){ // not when minimized
             this->saveWndSize();
         }
     }
+}
+
+void mainwin::wndResizing(WPARAM wParam, LPARAM lParam){
+
 }
 
 LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -174,12 +185,29 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         }
         case WM_SIZE:
         {
-            startup::getMainWin(hWnd)->wndResize(wParam, lParam);
+            try {
+                startup::getMainWin(hWnd)->wndResize(wParam, lParam);
+            } catch (std::range_error err){
+                // when window resizes before it gets registered in the map
+            }
+            return DefWindowProc(hWnd, uMsg, wParam, lParam);
+        }
+        case WM_SIZING:
+        {
+            try {
+                startup::getMainWin(hWnd)->wndResizing(wParam, lParam);
+            } catch (std::range_error err){
+                // when window resizes before it gets registered in the map
+            }
             return DefWindowProc(hWnd, uMsg, wParam, lParam);
         }
         case WM_WINDOWPOSCHANGED:
         {
-            startup::getMainWin(hWnd)->wndMove(wParam, lParam);
+            try {
+                startup::getMainWin(hWnd)->wndMove(wParam, lParam);
+            } catch (std::range_error err){
+                // when window resizes before it gets registered in the map
+            }
             return DefWindowProc(hWnd, uMsg, wParam, lParam);
         }
         case WM_PAINT:

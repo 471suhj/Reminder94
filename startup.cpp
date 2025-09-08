@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <queue>
 #include <ctime>
+#include <stdexcept>
 #include "commparts.h"
 
 // extra caution: deleting class mainwin objects
@@ -51,6 +52,9 @@ void startup::setHInstance(HINSTANCE hInstance){
 }
 
 mainwin* startup::getMainWin(HWND hWnd){
+    if (!umOpenDocs.count(hWnd)){
+        throw std::range_error("invalid hWnd");
+    }
     return umOpenDocs[hWnd];
 }
 

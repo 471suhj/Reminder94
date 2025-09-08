@@ -50,20 +50,20 @@ void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc/*=false*/
 
 }
 
-bool statechk::errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit){ // overloading
+bool statechk::errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit, bool desc/*=true*/){ // overloading
     if(BL){
         return true;
     } else {
-        errMsgBox(wsErr, bool_Exit, true);
+        errMsgBox(wsErr, bool_Exit, desc);
         return false;
     }
 }
 
-bool statechk::errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit){ // overloading
+bool statechk::errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit, bool desc/*=false*/){ // overloading
     if(BL){
         return true;
     } else {
-        errMsgBox(wsErr, bool_Exit);
+        errMsgBox(wsErr, bool_Exit, desc);
         return false;
     }
 }

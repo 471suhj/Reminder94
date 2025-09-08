@@ -18,6 +18,7 @@ public:
     int setupWnd(int nCmdShow);
     void wndResize(WPARAM wParam, LPARAM lParam);
     void wndMove(WPARAM wParam, LPARAM lParam);
+    void wndResizing(WPARAM wParam, LPARAM lParam);
 
 private:
     HINSTANCE hInstance;
