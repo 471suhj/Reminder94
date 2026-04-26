@@ -14,7 +14,7 @@
                 "${workspaceFolder}\\${fileDirnameBasename}.exe",
                 "-mwindows",
                 "-municode",
-                "-lcomctl32"
+                "-lcomctl32",
             ],
             "options": {
                 "cwd": "${fileDirname}"
@@ -29,13 +29,13 @@
             "detail": "modified, do not run alone"
         },
         {
-            "label": "mingw64_t_startup",
+            "label": "mingw64_startup",
             "type": "shell",
-            "command": "echo mingw64_t_startup",
+            "command": "echo mingw64_startup",
             "dependsOrder": "sequence",
             "dependsOn": [
                 "res1",
-                "C/C++: g++.exe build active file(mingw64_t)"
+                "C/C++: g++.exe build active file(mingw64, use after windres)"
             ],
             "problemMatcher": [],
             "group": {
@@ -45,7 +45,7 @@
         },
         {
             "type": "cppbuild",
-            "label": "C/C++: g++.exe build active file(mingw64_t)",
+            "label": "C/C++: g++.exe build active file(mingw64, use after windres)",
             "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
@@ -56,7 +56,7 @@
                 "${workspaceFolder}\\${fileDirnameBasename}.exe",
                 "-municode",
                 "-mwindows",
-                "-lcomctl32"
+                "-lcomctl32",
             ],
             "options": {
                 "cwd": "${fileDirname}"
