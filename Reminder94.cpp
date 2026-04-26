@@ -7,7 +7,8 @@
 #include <ctime> // std::time
 #include <VersionHelpers.h>
 #include <commctrl.h>
-#include "commparts.h" // 선언이 별도로 있는 부분이 많은 것이 이점이 있을 것이라 판단.
+#include "commparts.h"
+#include "uitext.h"
 
 /* 
 Minimum Required OS: Windows 8.1
@@ -19,63 +20,76 @@ Note: -comctl32 is necessary for compilation without error.
 // NEED_TO_CHECK needs to be checked
 // WHAT_TO_LEARN denotes spots for previous critical errors
 // NOT designed for multi-threading, may contain atomicity problems
+    // https://stackoverflow.com/questions/76038777/scale-fonts-in-common-controls-for-dpi-aware-applications
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
-    startup::setTxt();
     /*
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!
     */
-    //if (!SetProcessDPIAware())
-    //    {MessageBox(NULL, arrTxt[TXT_1_DPIAWARE], NULL, MB_OK);}
-    // https://stackoverflow.com/questions/76038777/scale-fonts-in-common-controls-for-dpi-aware-applications
 
-    startup::setHInstance(hInstance);
-    startup::readSettings();
-    // seed should be set only once
+    // set ui text values
+    uitext::setTxt();
+
+    // read settings
+    settings::readSettings();
+
+    // set the seed. seed should be set only once
     std::srand(std::time(0));
-    startup::setMessages();
-    startup::registControls();
+
+    // register custom window messages to the operating system
+    msgwin::setMessages();
+
+    // register common controls for use
+    msgwin::registControls();
    
-    startup::registMsgWndCls(hInstance);
-    HWND hWndMsg = startup::createMsgWnd(hInstance);
+    // register message window class
+    msgwin::registMsgWndCls(hInstance);
+
+    // create message window for use before single instance checking
+    HWND hWndMsg = msgwin::createMsgWnd(hInstance);
     statechk::errMsgChk(hWndMsg, L"2-2", true, false);
+
+    // update dpi status
     statechk::resetDPI(hWndMsg);
 
-    startup::registMainWndCls(hInstance); // mainwin.cpp
+    // Register the main window class. do this only on msgwin.
+    mainwin::registMainWndCls(hInstance); // mainwin.cpp
 
     int intArgCnt = 0;
     LPWSTR *argv = CommandLineToArgvW(pCmdLine, &intArgCnt); // must be freed manually with LocalFree
-    if (!pCmdLine[0]) {intArgCnt = 0;}
-    bool boolSuccessOpening = false;
+    if (!pCmdLine[0]) {
+        intArgCnt = 0;
+    }
 
+    // try to open files if any exist
+    bool boolAnyFileOpened = false;
     for (int i = 0; i < intArgCnt; i++){
         if (argv[i][0] == L'-'){
             // deal with modes
-        } else if (startup::ensureSingleInstance(argv[i], hWndMsg, nCmdShow)){ // need to open it myself; careful: one process must end before starting another.
-            if (startup::newDocument(argv[i], hInstance, startup::wcMainWndCls, nCmdShow)){
-                boolSuccessOpening = true;
+        } else if (msgwin::ensureSingleInstance(argv[i], hWndMsg, nCmdShow)){ // need to open it myself; careful: one process must end before starting another.
+            if (msgwin::newDocument(argv[i], hInstance, msgwin::wcMainWndCls, nCmdShow)){
+                boolAnyFileOpened = true;
             }
-        } else {
-            boolSuccessOpening = true;
+        } else { // when the open request was sent to another process
+            boolAnyFileOpened = true;
         }
     }
 
-    LocalFree(argv);
+    LocalFree(argv); // as the result of CommandLineToArgvW must be freed with LocalFree
 
-    // Register the main window class. do this only on startup.
-
-    if (!boolSuccessOpening){
-        if (startup::ensureSingleInstance(NULL, hWndMsg, nCmdShow)){
-            if(!startup::newDocument(hInstance, startup::wcMainWndCls, nCmdShow)){
+    // show an empty screen if no file was open and no process is already running
+    if (!boolAnyFileOpened){
+        if (msgwin::ensureSingleInstance(NULL, hWndMsg, nCmdShow)){
+            if(!msgwin::newDocument(hInstance, msgwin::wcMainWndCls, nCmdShow)){
                 statechk::errMsgBox(L"2-1", true);
             }
-        } 
+        }
     }
 
-    startup::checkIfNoneOpen();
+    msgwin::closeIfEmpty();
     
-    // about showwindow: first call: supply with nCmdShow is ignored if STARTUPINFO is provided, 
+    // about showwindow: first call: supply with nCmdShow is ignored if msgwinINFO is provided, 
     // else nCmdShow should be supplied.
     // subsequent calls: can supply other values
 

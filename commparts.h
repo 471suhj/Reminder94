@@ -6,9 +6,9 @@
 #endif
 
 #include "resources.h"
-#include "startup.h"
+#include "msgwin.h"
 #include "versioninfo.h"
-#include "StateCheck.h"
+#include "state-check.h"
 #include "mainwin.h"
 #include "settings.h"
 

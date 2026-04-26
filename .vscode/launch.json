@@ -25,7 +25,7 @@
                     "ignoreFailures": true
                 }
             ],
-            "preLaunchTask": "mingw64_startup"
+            "preLaunchTask": "mingw64_msgwin"
         }, 
         {
             "name": "C/C++: g++.exe don't build, just debug(mingw64_l)",

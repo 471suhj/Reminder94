@@ -2,9 +2,13 @@
 #include <WinUser.h>
 #include <wingdi.h>
 #include <string> //std::wstring 포함.
+
 #include "commparts.h"
+#include "uitext.h"
 
 // error code: CODE4, available: 3
+
+wchar_t statechk::wcAppName[] = L"ComphyCat Reminder";
 
 static int intDPIScale = 1;
 

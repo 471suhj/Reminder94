@@ -29,9 +29,9 @@
             "detail": "modified, do not run alone"
         },
         {
-            "label": "mingw64_startup",
+            "label": "mingw64_msgwin",
             "type": "shell",
-            "command": "echo mingw64_startup",
+            "command": "echo mingw64_msgwin",
             "dependsOrder": "sequence",
             "dependsOn": [
                 "res1",

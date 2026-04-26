@@ -2,18 +2,15 @@
 #define MAINWIN_H
 #include <windows.h>
 
-namespace startup{
-    void registMainWndCls(HINSTANCE hInstance);
-}
-
 class mainwin {
 public:
     mainwin(HINSTANCE hInstance);
     mainwin(HINSTANCE hInstance, std::wstring wsPath);
-    mainwin(const mainwin& mw);
-    const mainwin& operator=(const mainwin& mw);
+    mainwin(const mainwin& mw) = delete;
+    const mainwin& operator=(const mainwin& mw) = delete;
     ~mainwin();
     
+    static void registMainWndCls(HINSTANCE hInstance);
     HWND createWnd(const wchar_t* wndClass);
     int setupWnd(int nCmdShow);
     void wndResize(WPARAM wParam, LPARAM lParam);

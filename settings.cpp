@@ -2,7 +2,8 @@
 #include <limits.h>
 #include <windows.h>
 #include "settings.h"
-#include "StateCheck.h"
+#include "state-check.h"
+#include "versioninfo.h"
 
 // errorcode: CODE3, available from 2
 
@@ -133,4 +134,131 @@ unsigned long long settings::writeValues(HANDLE handle, char *name){
         return writeWString(handle, &dirSave);
     }
     return 0x200000000;
+}
+
+void settings::readSettings(){
+    // get the path for settings file
+    wchar_t wcfilepath[MAX_PATH] = L"error";
+    size_t szRead = 0;
+    _wgetenv_s(&szRead, wcfilepath, MAX_PATH, L"APPDATA");
+    std::wstring wsPath(L"\\\\?\\");
+    wsPath.append(wcfilepath);
+    wsPath.append(SETTINGS_SINGL_INST_FLD1);
+    wsPath.append(SETTINGS_SINGL_INST_FLD2);
+    wsPath.append(SETTINGS_GENERAL_FLE);
+
+    // try to open the settings file
+    HANDLE hSettings = CreateFileW(wsPath.c_str(), GENERIC_READ, 
+    FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL); // write blocked to prevent corruption
+
+    // return if settings could not be opened
+    if (hSettings == INVALID_HANDLE_VALUE){
+        DWORD dwErr = GetLastError();
+        if ( dwErr != ERROR_FILE_NOT_FOUND){
+            statechk::errMsgBox(L"10-10", false, true, dwErr);
+        }
+        return;
+    }
+    
+    // check if the settings file contains app id
+    unsigned long long lluID = 0;
+    DWORD dwBytesRead = 0;
+    if (!ReadFile(hSettings, &lluID, sizeof(unsigned long long), &dwBytesRead, NULL)){
+        statechk::errMsgBox(L"10-11", false, true);
+    } else if (dwBytesRead < sizeof(unsigned long long)){
+        statechk::errMsgBox(L"10-13-1", false);
+    } else if (lluID != APP_SETTINGSFILE_ID){
+        static_assert(2^64 > APP_SETTINGSFILE_ID);
+        statechk::errMsgBox(L"10-14", false);
+    } else {
+
+        // read the name of each property and load the value for each of them.
+        const int intNameBytes = 20;
+        while (true){
+            char cItmName[intNameBytes + 1];
+            cItmName[intNameBytes] = '\0';
+            static_assert(sizeof(char) == 1);
+            if (!ReadFile(hSettings, cItmName, intNameBytes, &dwBytesRead, NULL)){
+                statechk::errMsgBox(L"10-13-2", false);
+                break;
+            }
+            if (!dwBytesRead){
+                // it is possible that this is the end of the file
+                break;
+            }
+            if (dwBytesRead < intNameBytes){
+                statechk::errMsgBox(L"10-12-1", false);
+                break;
+            }
+
+            unsigned long long lluRet = settings::readValues(hSettings, cItmName);
+            if(lluRet & 0xFFFFFFFF){
+                statechk::errMsgBox(L"10-12-2", false, true, (DWORD) (lluRet & 0xFFFFFFFF));
+                break;
+            } else if (lluRet){
+                statechk::errMsgBox(L"10-12-3", false);
+                break;
+            }
+        }
+    }
+
+    if (!CloseHandle(hSettings)){
+        statechk::errMsgBox(L"10-12-4", false, true);
+    }
+}
+
+void settings::saveSettings(){
+    wchar_t wcfilepath[MAX_PATH] = L"error";
+    size_t szRead = 0;
+    _wgetenv_s(&szRead, wcfilepath, MAX_PATH, L"APPDATA");
+    std::wstring wsPath(L"\\\\?\\");
+    wsPath.append(wcfilepath);
+    wsPath.append(SETTINGS_SINGL_INST_FLD1);
+    CreateDirectoryW(wsPath.c_str(), NULL);
+    wsPath.append(SETTINGS_SINGL_INST_FLD2);
+    CreateDirectoryW(wsPath.c_str(), NULL);
+    wsPath.append(SETTINGS_GENERAL_FLE);
+
+    HANDLE hSettings = CreateFileW(wsPath.c_str(), GENERIC_WRITE, 
+    0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hSettings == INVALID_HANDLE_VALUE){
+        DWORD dwErr = GetLastError();
+        if (dwErr != ERROR_FILE_NOT_FOUND){
+            statechk::errMsgBox(L"10-15-8", false, true, dwErr);
+        }
+    } else {
+        unsigned long long lluID = APP_SETTINGSFILE_ID;
+        DWORD dwBytesRead = 0;
+        if (!WriteFile(hSettings, &lluID, sizeof(unsigned long long), &dwBytesRead, NULL)){
+            statechk::errMsgBox(L"10-15-1", false, true);
+        } else if (dwBytesRead < sizeof(unsigned long long)){
+            statechk::errMsgBox(L"10-15-2", false);
+        } else {
+            int intSetCnt = settings::getSettingCnt();
+            int intNameBytes = 20;
+            for (int i = 0; i < intSetCnt; i++){
+                char cItmName[intNameBytes + 1] = {0};
+                strncpy(cItmName, settings::arrSetting[i], intNameBytes);
+                static_assert(sizeof(char) == 1);
+                if (!WriteFile(hSettings, cItmName, intNameBytes, &dwBytesRead, NULL)){
+                    statechk::errMsgBox(L"10-15-3", false);
+                    continue;
+                }
+                if (dwBytesRead < intNameBytes){
+                    statechk::errMsgBox(L"10-15-4", false);
+                    continue;
+                }
+
+                unsigned long long lluRet = settings::writeValues(hSettings, cItmName);
+                if(lluRet & 0xFFFFFFFF){
+                    statechk::errMsgBox(L"10-15-5", false, true, (DWORD) (lluRet & 0xFFFFFFFF));
+                } else if (lluRet){
+                    statechk::errMsgBox(L"10-15-6", false);
+                }
+            }
+        }
+        if (!CloseHandle(hSettings)){
+            statechk::errMsgBox(L"10-15-7", false, true);
+        }
+    }
 }

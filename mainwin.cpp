@@ -13,28 +13,17 @@ mainwin::mainwin(HINSTANCE hInstance): hInstance(hInstance), hWnd(NULL), wsPath(
 mainwin::mainwin(HINSTANCE hInstance, std::wstring wsPath): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring(wsPath)){
 }
 
-mainwin::mainwin(const mainwin& mw){
-    throw std::logic_error("Copy constructing class mainwin is not supported");
-}
-
-const mainwin& mainwin::operator=(const mainwin& mw){
-    throw std::logic_error("Assigning class mainwin is not supported");
-    return *this;
-}
-
 mainwin::~mainwin(){
-
 }
 
-
-void startup::registMainWndCls(HINSTANCE hInstance){
+void mainwin::registMainWndCls(HINSTANCE hInstance){
     WNDCLASSEX wcMain = {};
 
     wcMain.cbSize = sizeof(WNDCLASSEX); // set this before calling GetClassInfoEx
     wcMain.lpfnWndProc = MainWindowProc;
     wcMain.hInstance = hInstance;
     wcMain.style = CS_DBLCLKS;
-    wcMain.lpszClassName = startup::wcMainWndCls;
+    wcMain.lpszClassName = msgwin::wcMainWndCls;
     wcMain.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
     wcMain.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
     wcMain.hCursor = LoadCursor(NULL, IDC_ARROW); // needs to be null to load standard!
@@ -192,13 +181,13 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
     {
         case WM_DESTROY:
         {
-            startup::wndClosed(hWnd);
+            msgwin::wndClosed(hWnd);
             return 0;
         }
         case WM_SIZE:
         {
             try {
-                startup::getMainWin(hWnd)->wndResize(wParam, lParam);
+                msgwin::getMainWin(hWnd)->wndResize(wParam, lParam);
             } catch (std::range_error err){
                 // when window resizes before it gets registered in the map
             }
@@ -207,7 +196,7 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         case WM_SIZING:
         {
             try {
-                startup::getMainWin(hWnd)->wndResizing(wParam, lParam);
+                msgwin::getMainWin(hWnd)->wndResizing(wParam, lParam);
             } catch (std::range_error err){
                 // when window resizes before it gets registered in the map
             }
@@ -216,7 +205,7 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         case WM_WINDOWPOSCHANGED:
         {
             try {
-                startup::getMainWin(hWnd)->wndMove(wParam, lParam);
+                msgwin::getMainWin(hWnd)->wndMove(wParam, lParam);
             } catch (std::range_error err){
                 // when window resizes before it gets registered in the map
             }
