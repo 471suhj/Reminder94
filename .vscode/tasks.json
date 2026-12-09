@@ -7,6 +7,7 @@
             "command": "C:\\msys64\\mingw32\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
+                "-std=c++23",
                 "-g",
                 "${workspaceFolder}\\*.cpp",
                 "${workspaceFolder}\\resources.o",
@@ -49,6 +50,7 @@
             "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
+                "-std=c++23",
                 "-g",
                 "${workspaceFolder}\\*.cpp",
                 "${workspaceFolder}\\resources.o",
