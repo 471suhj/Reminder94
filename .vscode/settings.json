@@ -54,5 +54,8 @@
     "C_Cpp.default.compilerPath": "C:\\msys64\\mingw64\\bin\\g++.exe",
     "github.copilot.enable": {
         "*": false
-    }
+    },
+    "C_Cpp.default.includePath": [
+        "src\\",
+    ],
 }

@@ -12,6 +12,7 @@
 #include "state-check.h"
 #include "mainwin.h"
 #include "settings.h"
+#include "winTasks/notif.h"
 
 // extra caution: deleting class mainwin objects
 // error code: CODE10; available: from 16
@@ -64,7 +65,7 @@ void msgwin::registControls(){
     INITCOMMONCONTROLSEX icc = {};
     icc.dwSize = sizeof(INITCOMMONCONTROLSEX);
     icc.dwICC = ICC_STANDARD_CLASSES;    
-    statechk::errMsgChk(InitCommonControlsEx(&icc), L"2-3", true, true);
+    notif::showErrorMessageWhenApplicable(InitCommonControlsEx(&icc), L"2-3", true, true);
 }
 
 mainwin* msgwin::getMainWin(HWND hWnd){
@@ -96,7 +97,7 @@ ATOM msgwin::registMsgWndCls(HINSTANCE hInstance){
     wcMsg.lpszClassName = msgwin::wcMsgWndCls;
 
     ATOM atmWcMsg = RegisterClass(&wcMsg);
-    if (!atmWcMsg){statechk::errMsgBox(L"10-6", true);}
+    if (!atmWcMsg){notif::showErrorMessage(L"10-6", true);}
 
     return atmWcMsg;
 }
@@ -151,7 +152,7 @@ bool msgwin::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
             return true;
         }
         if (fclose(fp_mutex)){
-            statechk::errMsgBox(L"10-1", false);
+            notif::showErrorMessage(L"10-1", false);
             return true;
         }
         static_assert(IS_DEBUG); // need to change the cryptic method
@@ -162,7 +163,7 @@ bool msgwin::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
         // ATOM: unsigned short
         HWND hWndTarget = reinterpret_cast<HWND>(lluWndCls[0]);
         if (!hWndTarget){
-            statechk::errMsgBox(L"10-2", false);
+            notif::showErrorMessage(L"10-2", false);
             return true;
         }
 
@@ -176,7 +177,7 @@ bool msgwin::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
 
         static_assert((sizeof(long long) == 8) && (sizeof(int) == 4));
         if (((unsigned int)(lluRandRes & 0xFFFFFFFF)) != uintExpected){
-            statechk::errMsgBox(L"10-4", false);
+            notif::showErrorMessage(L"10-4", false);
             return true;
         }
 
@@ -196,7 +197,7 @@ bool msgwin::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
         CDS.lpData = wcPath; // the string should not be changed while passing
         if (!(SendMessage(hWndTarget, WM_COPYDATA, reinterpret_cast<WPARAM>(hWnd), 
         reinterpret_cast<LPARAM>(&CDS)))){
-            statechk::errMsgBox(L"10-3", false);
+            notif::showErrorMessage(L"10-3", false);
             return true;
         }
 
@@ -207,7 +208,7 @@ bool msgwin::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
         lluHashVal2 = lluHashVal2 | (((unsigned long long) getPathHash(std::wstring(wcPath))) << (8 * sizeof(int)));
         if (!SendMessage(hWndTarget, WM_CPH_DOCOPEN, 
             reinterpret_cast<WPARAM>(hWnd), reinterpret_cast<LPARAM>((char*)lluHashVal2))){
-            statechk::errMsgBox(L"10-9", false);
+            notif::showErrorMessage(L"10-9", false);
             return true;
         }
 
@@ -225,7 +226,7 @@ bool msgwin::ensureSingleInstance(wchar_t *wcPath, HWND hWnd, int nCmdShow){
             wsPath.append(SETTINGS_SINGL_INST_FLE);
             FILE *fp_mutex = _wfopen(wsPath.c_str(), L"wb");
             if (!fp_mutex){
-                statechk::errMsgBox(L"10-8", false);
+                notif::showErrorMessage(L"10-8", false);
 
                 boolCreatedMutex = true; 
                 static_assert(IS_DEBUG);
@@ -325,7 +326,7 @@ static LRESULT docOpenRequest(HWND hWnd_sender, unsigned int pathHash, unsigned 
     umHWndPre.erase(hWnd_sender);
     if (!timerID){
         if (!(timerID = SetTimer(hWnd_msg, 1, USER_TIMER_MINIMUM, NULL))){
-            statechk::errMsgBox(L"10-5", false);
+            notif::showErrorMessage(L"10-5", false);
             return FALSE;
         }
     }

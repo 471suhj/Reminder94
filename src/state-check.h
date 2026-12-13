@@ -21,9 +21,6 @@ namespace statechk {
     void resetDPI(HWND hWnd);
     int cnvDPI(HWND hWnd, int intPix);
     int cnvDPI(int intPix);
-    void errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc=false, DWORD errnum = 0);
-    bool errMsgChk(BOOL BL, std::wstring wsErr, bool bool_Exit, bool desc=true); // overloading
-    bool errMsgChk(bool BL, std::wstring wsErr, bool bool_Exit, bool desc=false);
 }
 
 

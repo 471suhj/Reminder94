@@ -9,6 +9,7 @@
 #include "msgwin.h"
 #include "state-check.h"
 #include "settings.h"
+#include "winTasks/notif.h"
 
 // error codes: CODE1; available from 7
 
@@ -34,7 +35,7 @@ void mainwin::registMainWndCls(HINSTANCE hInstance){
     wcMain.hCursor = LoadCursor(NULL, IDC_ARROW); // needs to be null to load standard!
 
     if (!RegisterClassEx(&wcMain)){
-        statechk::errMsgBox(L"1-1", true);
+        notif::showErrorMessage(L"1-1", true);
     }
 
 }
@@ -85,7 +86,7 @@ void mainwin::setupWndLoc(){
         HMONITOR hMon = MonitorFromWindow(this->hWnd, MONITOR_DEFAULTTONEAREST);
         MONITORINFO mi = {};
         mi.cbSize = sizeof(MONITORINFO);
-        if (statechk::errMsgChk(GetMonitorInfoW(hMon, &mi), L"1-4", false)){
+        if (notif::showErrorMessageWhenApplicable(GetMonitorInfoW(hMon, &mi), L"1-4", false)){
             if (mi.rcWork.right < settings::winPosX + winWidth){
                 settings::winPosX = mi.rcWork.left;
             }
@@ -132,7 +133,7 @@ int mainwin::initControl(){
     ncm.cbSize = sizeof(ncm);
     SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, 0, &ncm, 0);
     HFONT hft = CreateFontIndirectW(&(ncm.lfMenuFont));
-    statechk::errMsgChk(hft, L"1-6", false, true);
+    notif::showErrorMessageWhenApplicable(hft, L"1-6", false, true);
 
     CreateWindowW(L"BUTTON", L"주기적 표시", WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
     0, 0, statechk::cnvDPI(this->hWnd, 200), statechk::cnvDPI(this->hWnd, 50), this->hWnd, NULL, this->hInstance, NULL);
@@ -149,7 +150,7 @@ void mainwin::saveWndSize(){
         settings::winHeight = rtWinCoor.bottom - rtWinCoor.top;
         settings::winPosUseDefault = false;
     } else {
-        statechk::errMsgBox(L"1-2", false, true);
+        notif::showErrorMessage(L"1-2", false, true);
     }
 }
 
@@ -169,7 +170,7 @@ void mainwin::wndResize(WPARAM wParam, [[maybe_unused]] LPARAM lParam){
 void mainwin::wndMove([[maybe_unused]] WPARAM wParam, [[maybe_unused]] LPARAM lParam){ // also called when resize occurs, including minimizing
     WINDOWPLACEMENT wp = {};
     wp.length = sizeof(WINDOWPLACEMENT);
-    if (statechk::errMsgChk(GetWindowPlacement(this->hWnd, &wp), L"1-3", false)){ //// err
+    if (notif::showErrorMessageWhenApplicable(GetWindowPlacement(this->hWnd, &wp), L"1-3", false)){ //// err
         if (wp.showCmd == SW_SHOWNORMAL){ // not when minimized
             this->saveWndSize();
         }

@@ -10,6 +10,7 @@
 #include "state-check.h"
 #include "mainwin.h"
 #include "settings.h"
+#include "winTasks/notif.h"
 
 /* 
 Minimum Required OS: Windows 8.1
@@ -45,7 +46,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstanc
 
     // create message window for use before single instance checking
     HWND hWndMsg = msgwin::createMsgWnd(hInstance);
-    statechk::errMsgChk(hWndMsg, L"2-2", true, false);
+    notif::showErrorMessageWhenApplicable(hWndMsg, L"2-2", true, false);
 
     // update dpi status
     statechk::resetDPI(hWndMsg);
@@ -79,7 +80,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstanc
     if (!boolAnyFileOpened){
         if (msgwin::ensureSingleInstance(NULL, hWndMsg, nCmdShow)){
             if(!msgwin::newDocument(hInstance, msgwin::wcMainWndCls, nCmdShow)){
-                statechk::errMsgBox(L"2-1", true);
+                notif::showErrorMessage(L"2-1", true);
             }
         }
     }
