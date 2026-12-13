@@ -7,10 +7,10 @@
 
 // error codes: CODE1; available from 7
 
-mainwin::mainwin(HINSTANCE hInstance): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring()) {
+mainwin::mainwin(HINSTANCE hInstance_): hInstance(hInstance_), hWnd(NULL), wsPath(std::wstring()) {
 }
 
-mainwin::mainwin(HINSTANCE hInstance, std::wstring wsPath): hInstance(hInstance), hWnd(NULL), wsPath(std::wstring(wsPath)){
+mainwin::mainwin(HINSTANCE hInstance_, std::wstring wsPath_): hInstance(hInstance_), hWnd(NULL), wsPath(std::wstring(wsPath_)){
 }
 
 mainwin::~mainwin(){
