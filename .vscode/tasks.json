@@ -48,6 +48,7 @@
                 "-Werror",
                 "-Isrc",
                 "-D_UNICODE",
+                "-DIS_DEBUG",
                 "-g",
                 "src\\*.cpp",
                 "src\\winTasks\\*.cpp",

@@ -6,7 +6,7 @@
 
 #include "winTasks/notif.h"
 #include "state-check.h"
-#include "versioninfo.h"
+#include "specs.h"
 
 // errorcode: CODE3, available from 2
 
