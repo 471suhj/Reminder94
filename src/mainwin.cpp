@@ -1,9 +1,14 @@
 #include <windows.h>
-#include <commctrl.h>
 #include <string>
 #include <stdexcept>
 #include <algorithm>
-#include "commparts.h"
+
+#include "specs.h"
+#include "mainwin.h"
+#include "resources.h"
+#include "msgwin.h"
+#include "state-check.h"
+#include "settings.h"
 
 // error codes: CODE1; available from 7
 
@@ -47,7 +52,7 @@ HWND mainwin::createWnd(const wchar_t* wndClass){
     hWnd_main = CreateWindowExW(
         0,                                 // Optional window styles.
         wndClass,            // Window class
-        statechk::wcAppName, // Window text
+        APP_NAME, // Window text
         WS_OVERLAPPEDWINDOW | dwMaxim,               // Window style
         // Size and position
         CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
@@ -101,7 +106,7 @@ int mainwin::setupWnd(int nCmdShow){ // including showing the window
     if (!this->wsPath.empty()){
         std::wstring wsTitle = this->wsPath;
         wsTitle.append(L" - ");
-        wsTitle.append(statechk::wcAppName);
+        wsTitle.append(APP_NAME);
         SetWindowTextW(this->hWnd, wsTitle.c_str());
     }
 

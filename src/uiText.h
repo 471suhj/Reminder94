@@ -2,6 +2,7 @@
 #define UI_TEXT_H
 
 #include <cstddef>
+#include <string_view>
 
 enum class UiText: std::size_t {
     StateChkErrMsg1,
@@ -13,7 +14,8 @@ enum class UiText: std::size_t {
 };
 
 namespace uiText {
-    const wchar_t* getText(UiText val);
+    std::wstring_view getText(UiText val);
+    inline const wchar_t* getTextPtr(UiText val) {return getText(val).data();}
 }
 
 #endif
