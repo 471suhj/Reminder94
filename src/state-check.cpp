@@ -6,7 +6,7 @@
 #include <WinUser.h>
 #include <wingdi.h>
 
-#include "uitext.h"
+#include "uiText.h"
 #include "specs.h"
 
 // error code: CODE4, available: 3

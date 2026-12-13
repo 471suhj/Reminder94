@@ -2,13 +2,14 @@
  * Written by Jungwook Suh, since 2018 (RemNet), 2023 (NFSnapExp), 2025.01.25 (rem94)
  */
 #include <windows.h>
-#include <new>        // std::nothrow
-#include <string> // std::wstring
+#include <string>
 #include <ctime> // std::time
-#include <VersionHelpers.h>
-#include <commctrl.h>
-#include "commparts.h"
-#include "uitext.h"
+
+#include "uiText.h"
+#include "msgwin.h"
+#include "state-check.h"
+#include "mainwin.h"
+#include "settings.h"
 
 /* 
 Minimum Required OS: Windows 8.1

@@ -5,7 +5,13 @@
 #include <ctime>
 #include <stdexcept>
 #include <commctrl.h>
-#include "commparts.h"
+
+#include "resources.h"
+#include "msgwin.h"
+#include "versioninfo.h"
+#include "state-check.h"
+#include "mainwin.h"
+#include "settings.h"
 
 // extra caution: deleting class mainwin objects
 // error code: CODE10; available: from 16
