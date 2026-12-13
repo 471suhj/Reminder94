@@ -158,7 +158,7 @@ void settings::readSettings(){
     if (hSettings == INVALID_HANDLE_VALUE){
         DWORD dwErr = GetLastError();
         if ( dwErr != ERROR_FILE_NOT_FOUND){
-            notif::showErrorMessage(L"10-10", false, true, dwErr);
+            notif::showErrorMessage(L"3-10", false, true, dwErr);
         }
         return;
     }
@@ -167,11 +167,11 @@ void settings::readSettings(){
     unsigned long long lluID = 0;
     DWORD dwBytesRead = 0;
     if (!ReadFile(hSettings, &lluID, sizeof(unsigned long long), &dwBytesRead, NULL)){
-        notif::showErrorMessage(L"10-11", false, true);
+        notif::showErrorMessage(L"3-11", false, true);
     } else if (dwBytesRead < sizeof(unsigned long long)){
-        notif::showErrorMessage(L"10-13-1", false);
+        notif::showErrorMessage(L"3-13-1", false);
     } else if (lluID != APP_SETTINGSFILE_ID){
-        notif::showErrorMessage(L"10-14", false);
+        notif::showErrorMessage(L"3-14", false);
     } else {
 
         // read the name of each property and load the value for each of them.
@@ -181,7 +181,7 @@ void settings::readSettings(){
             cItmName[intNameBytes] = '\0';
             static_assert(sizeof(char) == 1);
             if (!ReadFile(hSettings, cItmName, intNameBytes, &dwBytesRead, NULL)){
-                notif::showErrorMessage(L"10-13-2", false);
+                notif::showErrorMessage(L"3-13-2", false);
                 break;
             }
             if (!dwBytesRead){
@@ -189,23 +189,23 @@ void settings::readSettings(){
                 break;
             }
             if (dwBytesRead < intNameBytes){
-                notif::showErrorMessage(L"10-12-1", false);
+                notif::showErrorMessage(L"3-12-1", false);
                 break;
             }
 
             unsigned long long lluRet = settings::readValues(hSettings, cItmName);
             if(lluRet & 0xFFFFFFFF){
-                notif::showErrorMessage(L"10-12-2", false, true, (DWORD) (lluRet & 0xFFFFFFFF));
+                notif::showErrorMessage(L"3-12-2", false, true, (DWORD) (lluRet & 0xFFFFFFFF));
                 break;
             } else if (lluRet){
-                notif::showErrorMessage(L"10-12-3", false);
+                notif::showErrorMessage(L"3-12-3", false);
                 break;
             }
         }
     }
 
     if (!CloseHandle(hSettings)){
-        notif::showErrorMessage(L"10-12-4", false, true);
+        notif::showErrorMessage(L"3-12-4", false, true);
     }
 }
 
@@ -226,15 +226,15 @@ void settings::saveSettings(){
     if (hSettings == INVALID_HANDLE_VALUE){
         DWORD dwErr = GetLastError();
         if (dwErr != ERROR_FILE_NOT_FOUND){
-            notif::showErrorMessage(L"10-15-8", false, true, dwErr);
+            notif::showErrorMessage(L"3-15-8", false, true, dwErr);
         }
     } else {
         unsigned long long lluID = APP_SETTINGSFILE_ID;
         DWORD dwBytesRead = 0;
         if (!WriteFile(hSettings, &lluID, sizeof(unsigned long long), &dwBytesRead, NULL)){
-            notif::showErrorMessage(L"10-15-1", false, true);
+            notif::showErrorMessage(L"3-15-1", false, true);
         } else if (dwBytesRead < sizeof(unsigned long long)){
-            notif::showErrorMessage(L"10-15-2", false);
+            notif::showErrorMessage(L"3-15-2", false);
         } else {
             int intSetCnt = settings::getSettingCnt();
             DWORD nameBytes = 20;
@@ -243,24 +243,24 @@ void settings::saveSettings(){
                 strncpy(cItmName, settings::arrSetting[i], nameBytes);
                 static_assert(sizeof(char) == 1);
                 if (!WriteFile(hSettings, cItmName, nameBytes, &dwBytesRead, NULL)){
-                    notif::showErrorMessage(L"10-15-3", false);
+                    notif::showErrorMessage(L"3-15-3", false);
                     continue;
                 }
                 if (dwBytesRead < nameBytes){
-                    notif::showErrorMessage(L"10-15-4", false);
+                    notif::showErrorMessage(L"3-15-4", false);
                     continue;
                 }
 
                 unsigned long long lluRet = settings::writeValues(hSettings, cItmName);
                 if(lluRet & 0xFFFFFFFF){
-                    notif::showErrorMessage(L"10-15-5", false, true, (DWORD) (lluRet & 0xFFFFFFFF));
+                    notif::showErrorMessage(L"3-15-5", false, true, (DWORD) (lluRet & 0xFFFFFFFF));
                 } else if (lluRet){
-                    notif::showErrorMessage(L"10-15-6", false);
+                    notif::showErrorMessage(L"3-15-6", false);
                 }
             }
         }
         if (!CloseHandle(hSettings)){
-            notif::showErrorMessage(L"10-15-7", false, true);
+            notif::showErrorMessage(L"3-15-7", false, true);
         }
     }
 }
