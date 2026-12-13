@@ -98,5 +98,5 @@ int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstanc
         DispatchMessage(&msg);
     }
 
-    return 0;
+    return static_cast<int>(msg.wParam);
 }

@@ -13,6 +13,12 @@ using namespace std;
 
 namespace notif {
 
+namespace {
+
+constexpr size_t BUF_SIZE_GETLASTERROR = 256;
+
+} // namespace
+
 void showErrorMessage(wstring errorText, bool forceExit, bool showSystemErrMsg/*=false*/, DWORD systemErrno/*=0*/){
     wstring message = uiText::getTextPtr(UiText::StateChkErrMsg1) + errorText + uiText::getTextPtr(UiText::StateChkErrMsg2);
     
@@ -25,7 +31,7 @@ void showErrorMessage(wstring errorText, bool forceExit, bool showSystemErrMsg/*
             systemErrno = GetLastError();
         }
 
-        wchar_t errorBuffer[256] = {};
+        wchar_t errorBuffer[BUF_SIZE_GETLASTERROR] = {};
         FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
                NULL, systemErrno, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), 
                errorBuffer, (sizeof(errorBuffer) / sizeof(wchar_t)), NULL);
@@ -38,7 +44,7 @@ void showErrorMessage(wstring errorText, bool forceExit, bool showSystemErrMsg/*
     MessageBox(NULL, message.c_str(), APP_NAME, MB_OK | MB_ICONSTOP);
 
     if (forceExit){
-        PostQuitMessage(0);
+        PostQuitMessage(systemErrno == 0 ? -1 : systemErrno);
     }
 
 }
