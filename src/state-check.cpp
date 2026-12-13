@@ -39,11 +39,11 @@ int statechk::cnvDPI(int intPix){ // overload
 }
 
 void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc/*=false*/, DWORD errnum/*=0*/){
-    std::wstring wsBegin = arrTxt[TXT_1_ERROR1];
+    std::wstring wsBegin = uiText::getText(UiText::StateChkErrMsg1);
     wsBegin.append(wsErr);
-    wsBegin.append(arrTxt[TXT_1_ERROR2]);
+    wsBegin.append(uiText::getText(UiText::StateChkErrMsg2));
     if (bool_Exit){
-        wsBegin.append(arrTxt[TXT_1_ERROR3]);
+        wsBegin.append(uiText::getText(UiText::StateChkErrMsg3));
     }
 
     if (errnum){
@@ -54,7 +54,7 @@ void statechk::errMsgBox(std::wstring wsErr, bool bool_Exit, bool desc/*=false*/
         FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
                NULL, errnum, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), 
                errDesc, (sizeof(errDesc) / sizeof(wchar_t)), NULL);
-        wsBegin.append(arrTxt[TXT_1_ERROR4]);
+        wsBegin.append(uiText::getText(UiText::StateChkErrMsg4));
         wsBegin.append(errDesc);
    }
 

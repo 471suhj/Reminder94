@@ -12,7 +12,6 @@
 
 /* 
 Minimum Required OS: Windows 8.1
-Note: -comctl32 is necessary for compilation without error.
 */
 
 // error code for files: available from CODE5 excluding CODE10
@@ -27,9 +26,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstanc
     /*
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!
     */
-
-    // set ui text values
-    uitext::setTxt();
 
     // read settings
     settings::readSettings();
