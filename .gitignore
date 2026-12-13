@@ -1,3 +1,6 @@
 *.o
 *.todo
 *.rmb
+
+out/
+temp/

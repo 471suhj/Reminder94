@@ -188,7 +188,7 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         {
             try {
                 msgwin::getMainWin(hWnd)->wndResize(wParam, lParam);
-            } catch (std::range_error err){
+            } catch (std::range_error& err){
                 // when window resizes before it gets registered in the map
             }
             return DefWindowProc(hWnd, uMsg, wParam, lParam);
@@ -197,7 +197,7 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         {
             try {
                 msgwin::getMainWin(hWnd)->wndResizing(wParam, lParam);
-            } catch (std::range_error err){
+            } catch (std::range_error& err){
                 // when window resizes before it gets registered in the map
             }
             return DefWindowProc(hWnd, uMsg, wParam, lParam);
@@ -206,7 +206,7 @@ LRESULT CALLBACK MainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         {
             try {
                 msgwin::getMainWin(hWnd)->wndMove(wParam, lParam);
-            } catch (std::range_error err){
+            } catch (std::range_error& err){
                 // when window resizes before it gets registered in the map
             }
             return DefWindowProc(hWnd, uMsg, wParam, lParam);

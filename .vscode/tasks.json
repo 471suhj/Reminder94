@@ -2,89 +2,91 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "type": "cppbuild",
-            "label": "C/C++: g++.exe build active file(mingw32_nomanifest)",
-            "command": "C:\\msys64\\mingw32\\bin\\g++.exe",
-            "args": [
-                "-fdiagnostics-color=always",
-                "-std=c++23",
-                "-g",
-                "${workspaceFolder}\\*.cpp",
-                "${workspaceFolder}\\resources.o",
-                "-o",
-                "${workspaceFolder}\\${fileDirnameBasename}.exe",
-                "-mwindows",
-                "-municode",
-                "-lcomctl32",
-            ],
-            "options": {
-                "cwd": "${fileDirname}"
-            },
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            },
-            "detail": "modified, do not run alone"
-        },
-        {
-            "label": "mingw64_msgwin",
+            "label": "mingw64_buildAll",
             "type": "shell",
-            "command": "echo mingw64_msgwin",
+            "command": "echo mingw64_buildAll",
             "dependsOrder": "sequence",
             "dependsOn": [
-                "res1",
-                "C/C++: g++.exe build active file(mingw64, use after windres)"
+                "create output directories",
+                "clear temp",
+                "windres",
+                "mingw64_sourceOnly",
             ],
-            "problemMatcher": [],
             "group": {
                 "kind": "build",
-                "isDefault": true
-            }
+                "isDefault": true,
+            },
+            "problemMatcher": [],
         },
         {
             "type": "cppbuild",
-            "label": "C/C++: g++.exe build active file(mingw64, use after windres)",
+            "label": "mingw64_sourceOnly",
             "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
                 "-std=c++23",
+                "-Wall",
+                "-Wextra",
                 "-g",
-                "${workspaceFolder}\\*.cpp",
-                "${workspaceFolder}\\resources.o",
+                "src\\*.cpp",
+                "temp\\*.o",
                 "-o",
-                "${workspaceFolder}\\${fileDirnameBasename}.exe",
+                "out\\${workspaceFolderBasename}.exe",
                 "-municode",
                 "-mwindows",
                 "-lcomctl32",
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}",
             },
             "problemMatcher": [
-                "$gcc"
+                "$gcc",
             ],
             "group": "build",
-            "detail": "modified, do not use alone"
+            "detail": "use after resource compilation",
         },
         { 
             "type": "shell",
-            "label": "res1",
+            "label": "windres",
             "command": "C:\\msys64\\mingw64\\bin\\windres.exe",
             "args": [
                 "-i",
-                "${workspaceFolder}\\resources.rc",
+                "src\\resources.rc",
                 "-o",
-                "${workspaceFolder}\\resources.o"
+                "temp\\resources.o",
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}",
             },
             "problemMatcher": [
                 "$gcc"
-            ]
-        }
+            ],
+        },
+        {
+            "type": "shell",
+            "label": "create output directories",
+            "command": "(if not exist temp md temp) && (if not exist out md out)",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd",
+                    "args": ["/c"],
+                }
+            },
+            "problemMatcher": [],
+        },
+        {
+            "type": "shell",
+            "label": "clear temp",
+            "command": "del /f /q temp\\* out\\*",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd",
+                    "args": ["/c"],
+                }
+            },
+            "problemMatcher": [],
+        },
     ]
 }

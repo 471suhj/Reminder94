@@ -2,13 +2,13 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "C/C++: g++.exe build and debug active file(mingw64_l)",
+            "name": "build and debug the file",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}\\${fileDirnameBasename}.exe",
+            "program": "${workspaceFolder}\\out\\${workspaceFolderBasename}.exe",
             "args": [],
             "stopAtEntry": false,
-            "cwd": "${fileDirname}",
+            "cwd": "${workspaceFolder}",
             "environment": [],
             "externalConsole": false,
             "MIMode": "gdb",
@@ -25,32 +25,7 @@
                     "ignoreFailures": true
                 }
             ],
-            "preLaunchTask": "mingw64_msgwin"
+            "preLaunchTask": "mingw64_buildAll"
         }, 
-        {
-            "name": "C/C++: g++.exe don't build, just debug(mingw64_l)",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "${workspaceFolder}\\${fileDirnameBasename}.exe",
-            "args": [],
-            "stopAtEntry": false,
-            "cwd": "${fileDirname}",
-            "environment": [],
-            "externalConsole": false,
-            "MIMode": "gdb",
-            "miDebuggerPath": "C:\\msys64\\mingw64\\bin\\gdb.exe",
-            "setupCommands": [
-                {
-                    "description": "Enable pretty-printing for gdb",
-                    "text": "-enable-pretty-printing",
-                    "ignoreFailures": true
-                },
-                {
-                    "description": "Set Disassembly Flavor to Intel",
-                    "text": "-gdb-set disassembly-flavor intel",
-                    "ignoreFailures": true
-                }
-            ]
-        }
-        ]
+    ]
 }
