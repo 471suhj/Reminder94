@@ -25,7 +25,7 @@ const char* settings::arrSetting[] = {
 
 static unsigned long long readWString(HANDLE handle, std::wstring* var){
     DWORD dwBytesRead = 0;
-    int readlength = sizeof(unsigned int);
+    DWORD readlength = sizeof(unsigned int);
     unsigned int val = 0; // caution: the number of characters, not bytes!!
     // val includes null character, but null is not written in the file!!
     if(!ReadFile(handle, &val, readlength, &dwBytesRead, NULL)){
@@ -50,7 +50,7 @@ static unsigned long long readWString(HANDLE handle, std::wstring* var){
 
 static unsigned long long writeWString(HANDLE handle, std::wstring* var){
     DWORD dwBytesWritten = 0;
-    int writelength = sizeof(unsigned int);
+    DWORD writelength = sizeof(unsigned int);
     unsigned long long lluval = var->length() + 1; // caution: the number of characters, not bytes!!
     // val includes null character, but null is not written in the file!!
     unsigned int val = lluval;
@@ -78,7 +78,7 @@ static unsigned long long writeWString(HANDLE handle, std::wstring* var){
 
 static unsigned long long readIntArr(HANDLE handle, int itemCnt, int** var){
     DWORD dwBytesRead = 0;
-    int readlength = itemCnt * sizeof(int);
+    DWORD readlength = itemCnt * sizeof(int);
     int val[itemCnt];
     if(!ReadFile(handle, val, readlength, &dwBytesRead, NULL)){
         return GetLastError();
@@ -94,7 +94,7 @@ static unsigned long long readIntArr(HANDLE handle, int itemCnt, int** var){
 
 static unsigned long long writeIntArr(HANDLE handle, int itemCnt, int* var){
     DWORD dwBytesWritten = 0;
-    int writelength = itemCnt * sizeof(int);
+    DWORD writelength = itemCnt * sizeof(int);
     if(!WriteFile(handle, var, writelength, &dwBytesWritten, NULL)){
         return GetLastError();
     } else if (dwBytesWritten < writelength){
@@ -168,7 +168,6 @@ void settings::readSettings(){
     } else if (dwBytesRead < sizeof(unsigned long long)){
         statechk::errMsgBox(L"10-13-1", false);
     } else if (lluID != APP_SETTINGSFILE_ID){
-        static_assert(2^64 > APP_SETTINGSFILE_ID);
         statechk::errMsgBox(L"10-14", false);
     } else {
 
@@ -235,16 +234,16 @@ void settings::saveSettings(){
             statechk::errMsgBox(L"10-15-2", false);
         } else {
             int intSetCnt = settings::getSettingCnt();
-            int intNameBytes = 20;
+            DWORD nameBytes = 20;
             for (int i = 0; i < intSetCnt; i++){
-                char cItmName[intNameBytes + 1] = {0};
-                strncpy(cItmName, settings::arrSetting[i], intNameBytes);
+                char cItmName[nameBytes + 1] = {0};
+                strncpy(cItmName, settings::arrSetting[i], nameBytes);
                 static_assert(sizeof(char) == 1);
-                if (!WriteFile(hSettings, cItmName, intNameBytes, &dwBytesRead, NULL)){
+                if (!WriteFile(hSettings, cItmName, nameBytes, &dwBytesRead, NULL)){
                     statechk::errMsgBox(L"10-15-3", false);
                     continue;
                 }
-                if (dwBytesRead < intNameBytes){
+                if (dwBytesRead < nameBytes){
                     statechk::errMsgBox(L"10-15-4", false);
                     continue;
                 }

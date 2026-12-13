@@ -332,7 +332,7 @@ static LRESULT docOpenRequest(HWND hWnd_sender, unsigned int pathHash, unsigned 
 
 static unsigned int getPathHash(std::wstring wsPath){
     unsigned int uintRet = 0;
-    for (int i = 0; i < wsPath.length(); i += 2){ // OK as the last is null char
+    for (size_t i = 0; i < wsPath.length(); i += 2){ // OK as the last is null char
         uintRet = (((unsigned int) wsPath[i]) << 16 | wsPath[i+1]) + 33 * uintRet;
         static_assert(sizeof(wchar_t) == 2);
         static_assert(sizeof(unsigned int) == 4);

@@ -27,6 +27,7 @@
                 "-std=c++23",
                 "-Wall",
                 "-Wextra",
+                "-Werror",
                 "-g",
                 "src\\*.cpp",
                 "temp\\*.o",

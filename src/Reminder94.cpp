@@ -22,7 +22,7 @@ Note: -comctl32 is necessary for compilation without error.
 // NOT designed for multi-threading, may contain atomicity problems
     // https://stackoverflow.com/questions/76038777/scale-fonts-in-common-controls-for-dpi-aware-applications
 
-int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
+int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
     /*
     주의!! Message Loop 이전에는 errMsgBox(true)가 무의미함!

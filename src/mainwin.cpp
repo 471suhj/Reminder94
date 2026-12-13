@@ -148,7 +148,7 @@ void mainwin::saveWndSize(){
     }
 }
 
-void mainwin::wndResize(WPARAM wParam, LPARAM lParam){
+void mainwin::wndResize(WPARAM wParam, [[maybe_unused]] LPARAM lParam){
     if (this->fullysetup){
         if (wParam == SIZE_MAXIMIZED){
             settings::winMaxim = 1;
@@ -161,7 +161,7 @@ void mainwin::wndResize(WPARAM wParam, LPARAM lParam){
     }
 }
 
-void mainwin::wndMove(WPARAM wParam, LPARAM lParam){ // also called when resize occurs, including minimizing
+void mainwin::wndMove([[maybe_unused]] WPARAM wParam, [[maybe_unused]] LPARAM lParam){ // also called when resize occurs, including minimizing
     WINDOWPLACEMENT wp = {};
     wp.length = sizeof(WINDOWPLACEMENT);
     if (statechk::errMsgChk(GetWindowPlacement(this->hWnd, &wp), L"1-3", false)){ //// err
@@ -171,7 +171,7 @@ void mainwin::wndMove(WPARAM wParam, LPARAM lParam){ // also called when resize 
     }
 }
 
-void mainwin::wndResizing(WPARAM wParam, LPARAM lParam){
+void mainwin::wndResizing([[maybe_unused]] WPARAM wParam, [[maybe_unused]] LPARAM lParam){
 
 }
 
