@@ -1,0 +1,42 @@
+#ifndef WINDOW_CLASSES__WINDOW_H
+#define WINDOW_CLASSES__WINDOW_H
+
+#include <windows.h>
+
+class WndWindow {
+
+public:
+
+    WndWindow(const wchar_t* wndClass_);
+    WndWindow() = delete;
+    WndWindow(WndWindow&) = delete;
+    WndWindow& operator=(WndWindow&) = delete;
+
+protected:
+
+    static bool trySetProperty(HINSTANCE hInstance_);
+    static HINSTANCE getHInstance();
+
+    virtual ~WndWindow() = default;
+
+    void initialize(HWND hWnd);
+
+    HWND getHWnd();
+
+    virtual void closeWindow();
+
+    virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+private:
+
+    static bool isPropertySet;
+    static HINSTANCE hInstance;
+
+    const wchar_t* wndClass;
+    bool isInitialized = false;
+
+    HWND hWnd = nullptr;
+
+};
+
+#endif
