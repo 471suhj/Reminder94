@@ -15,13 +15,11 @@ public:
     WndMainWindow(WndMainWindow&) = delete;
     WndMainWindow& operator=(WndMainWindow&) = delete;
 
-    HWND initialize();
+    HWND initialize(int nCmdShow);
 
 protected:
 
     virtual ~WndMainWindow() override;
-
-    virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
 
 private:
 
@@ -35,6 +33,12 @@ private:
     static LRESULT CALLBACK wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
     bool isInitialized = false;
+
+    void setupWindow(int nCmdShow);
+    LRESULT windowResized(WPARAM wParam, LPARAM lParam);
+    LRESULT windowMoved(WPARAM, LPARAM lParam);
+
+    virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
 
 };
 

@@ -7,7 +7,7 @@
 #include "resources.h"
 #include "settings.h"
 
-// error: CODE 8, available from 3
+// error: CODE 8, available from 5
 
 using namespace std;
 
@@ -72,7 +72,7 @@ WndMainWindow::~WndMainWindow() {
 
 }
 
-HWND WndMainWindow::initialize() {
+HWND WndMainWindow::initialize(int nCmdShow) {
     if (!isClassRegistered) {
         if (!tryRegisterClass()) {
             return 0;
@@ -107,6 +107,8 @@ HWND WndMainWindow::initialize() {
 
     if (windowHandle) {
         WndWindow::initialize(windowHandle);
+        this->setupWindow(nCmdShow);
+
         isInitialized = true;
     } else {
         DestroyMenu(menu);
@@ -115,6 +117,44 @@ HWND WndMainWindow::initialize() {
     return windowHandle;
 }
 
+void WndMainWindow::setupWindow([[maybe_unused]] int nCmdShow) {
+
+}
+
+// wParam: The type of resizing requested
+// lParam: new width/height of the client area
+LRESULT WndMainWindow::windowResized(WPARAM wParam, LPARAM lParam){
+    if (wParam == SIZE_MAXIMIZED){
+        if (this->isInitialized) {
+            settings::updateWindowState(true);
+        }
+    } else if (!wParam){ // restored
+        settings::updateWindowState(false);
+        settings::updateSize(LOWORD(lParam), HIWORD(lParam));
+    }
+
+    return 0; // should return zero.
+}
+
+LRESULT WndMainWindow::windowMoved(WPARAM, LPARAM lParam) {
+    WINDOWPLACEMENT wp = {};
+    wp.length = sizeof(WINDOWPLACEMENT);
+    if (notif::showErrorMessageWhenApplicable(GetWindowPlacement(this->getHWnd(), &wp), L"8-4", false)){
+        if (wp.showCmd == SW_SHOWNORMAL){
+            settings::updateLocation(LOWORD(lParam), HIWORD(lParam));
+        }
+    }
+
+    return 0; // should return zero.
+}
+
 LRESULT WndMainWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    switch(uMsg) {
+        case WM_SIZE:
+            return windowResized(wParam, lParam);
+        case WM_MOVE:
+            return windowMoved(wParam, lParam);
+    }
+
     return WndWindow::wndProc(hWnd_, uMsg, wParam, lParam);
 }

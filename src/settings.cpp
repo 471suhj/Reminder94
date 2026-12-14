@@ -26,6 +26,21 @@ const char* settings::arrSetting[] = {
     "winPos", "saveDir",
 };
 
+void settings::updateSize(int width, int height) {
+    winWidth = width;
+    winHeight = height;
+}
+
+void settings::updateLocation(int x, int y) {
+    winPosX = x;
+    winPosY = y;
+    winPosUseDefault = false;
+}
+
+void settings::updateWindowState(bool isMaximized) {
+    winMaxim = isMaximized ? 1 : 0;
+}
+
 static unsigned long long readWString(HANDLE handle, std::wstring* var){
     DWORD dwBytesRead = 0;
     DWORD readlength = sizeof(unsigned int);
