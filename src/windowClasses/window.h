@@ -1,6 +1,8 @@
 #ifndef WINDOW_CLASSES__WINDOW_H
 #define WINDOW_CLASSES__WINDOW_H
 
+#include <unordered_map>
+#include <string_view>
 #include <windows.h>
 
 class WndWindow {
@@ -27,10 +29,13 @@ protected:
 
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
+    static LRESULT wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
 private:
 
     static bool isPropertySet;
     static HINSTANCE hInstance;
+    static std::unordered_map<std::wstring_view, std::unordered_map<HWND, WndWindow*>> openWindows;
 
     const wchar_t* wndClass;
     bool isInitialized = false;

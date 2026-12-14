@@ -2,7 +2,6 @@
 #define WINDOW_CLASSES__MAIN_WINDOW_H
 
 #include <windows.h>
-#include <unordered_map>
 
 #include "windowClasses/window.h"
 
@@ -29,12 +28,11 @@ private:
     static bool isPropertySet;
 
     static bool isClassRegistered;
-    static constexpr const wchar_t* wndClass_ = L"MainWndClass";
 
-    static std::unordered_map<HWND, WndMainWindow*> openWindows;
+    static constexpr const wchar_t* wndClassStatic = L"MainWndClass";
 
     static bool tryRegisterClass();
-    static LRESULT CALLBACK wndProcSorter(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    static LRESULT CALLBACK wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
     bool isInitialized = false;
 

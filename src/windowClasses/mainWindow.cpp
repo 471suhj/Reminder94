@@ -15,8 +15,6 @@ bool WndMainWindow::isPropertySet = false;
 
 bool WndMainWindow::isClassRegistered = false;
 
-unordered_map<HWND, WndMainWindow*> WndMainWindow::openWindows;
-
 // false when already set
 bool WndMainWindow::trySetProperty(HINSTANCE hInstance_) {
     if (isPropertySet) {
@@ -44,12 +42,12 @@ bool WndMainWindow::tryRegisterClass() {
     WNDCLASSEX wndClass = {};
 
     wndClass.cbSize = sizeof(WNDCLASSEX); // set this before calling GetClassInfoEx
-    wndClass.lpfnWndProc = wndProcSorter;
+    wndClass.lpfnWndProc = wndProcWrapper;
     wndClass.hInstance = hInstance;
     wndClass.style = CS_DBLCLKS;
-    wndClass.lpszClassName = wndClass_;
+    wndClass.lpszClassName = wndClassStatic;
     wndClass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
-    wndClass.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
+    wndClass.hIconSm = static_cast<HICON>(LoadImage(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));
     wndClass.hCursor = LoadCursor(NULL, IDC_ARROW); // needs to be null to load standard!
 
     if (!RegisterClassEx(&wndClass)){
@@ -62,28 +60,11 @@ bool WndMainWindow::tryRegisterClass() {
     return true;
 }
 
-LRESULT CALLBACK WndMainWindow::wndProcSorter(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-    if (uMsg == WM_NCCREATE) {
-        openWindows.insert({hWnd, reinterpret_cast<WndMainWindow*>(lParam)});
-
-        return TRUE;
-    }
-
-    auto val = openWindows.find(hWnd);
-
-    if (val == openWindows.end()) {
-        static bool failedBefore = false;
-        if (!failedBefore) {
-            notif::showErrorMessage(L"8-2", false);
-            failedBefore = true;
-        }
-        return DefWindowProc(hWnd, uMsg, wParam, lParam);
-    }
-
-    return val->second->wndProc(hWnd, uMsg, wParam, lParam);
+LRESULT CALLBACK WndMainWindow::wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    return WndWindow::wndProcSorter(wndClassStatic, hWnd, uMsg, wParam, lParam);
 }
 
-WndMainWindow::WndMainWindow(): WndWindow(wndClass_) {
+WndMainWindow::WndMainWindow(): WndWindow(wndClassStatic) {
     
 }
 
@@ -102,47 +83,38 @@ HWND WndMainWindow::initialize() {
         return WndWindow::getHWnd();
     }
 
-    HINSTANCE hInstance_ = WndWindow::getHInstance();
+    HINSTANCE instanceHandle = WndWindow::getHInstance();
 
     DWORD dwMaxim = 0;
         if ((!settings::winPosUseDefault) && settings::winMaxim){
             dwMaxim = WS_MAXIMIZE;
         }
 
-    HMENU menu = LoadMenu(hInstance_, MAKEINTRESOURCE(IDN_MNUMAIN));
+    HMENU menu = LoadMenu(instanceHandle, MAKEINTRESOURCE(IDN_MNUMAIN));
 
-    HWND handle = CreateWindowExW(
+    HWND windowHandle = CreateWindowExW(
         0,                                 // Optional window styles.
-        wndClass_,            // Window class
+        wndClassStatic,            // Window class
         APP_NAME, // Window text
         WS_OVERLAPPEDWINDOW | dwMaxim,               // Window style
         // Size and position
         CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
         NULL,      // Parent window
         menu,      // Menu
-        hInstance_, // Instance handle
+        instanceHandle, // Instance handle
         this       // Additional application data
     );
 
-    if (handle) {
-        WndWindow::initialize(handle);
+    if (windowHandle) {
+        WndWindow::initialize(windowHandle);
         isInitialized = true;
     } else {
         DestroyMenu(menu);
     }
 
-    return handle;
+    return windowHandle;
 }
 
 LRESULT WndMainWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-    switch (uMsg) {
-        case WM_NCDESTROY:
-        {
-            openWindows.erase(hWnd_);
-
-            return 0;
-        }
-    }
-
     return WndWindow::wndProc(hWnd_, uMsg, wParam, lParam);
 }
