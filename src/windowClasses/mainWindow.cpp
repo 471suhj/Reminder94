@@ -126,11 +126,11 @@ void WndMainWindow::setupWindow([[maybe_unused]] int nCmdShow) {
 LRESULT WndMainWindow::windowResized(WPARAM wParam, LPARAM lParam){
     if (wParam == SIZE_MAXIMIZED){
         if (this->isInitialized) {
-            settings::updateWindowState(true);
+            settings::mainWindow::updateWindowState(true);
         }
     } else if (!wParam){ // restored
-        settings::updateWindowState(false);
-        settings::updateSize(LOWORD(lParam), HIWORD(lParam));
+        settings::mainWindow::updateWindowState(false);
+        settings::mainWindow::updateSize(LOWORD(lParam), HIWORD(lParam));
     }
 
     return 0; // should return zero.
@@ -141,7 +141,7 @@ LRESULT WndMainWindow::windowMoved(WPARAM, LPARAM lParam) {
     wp.length = sizeof(WINDOWPLACEMENT);
     if (notif::showErrorMessageWhenApplicable(GetWindowPlacement(this->getHWnd(), &wp), L"8-4", false)){
         if (wp.showCmd == SW_SHOWNORMAL){
-            settings::updateLocation(LOWORD(lParam), HIWORD(lParam));
+            settings::mainWindow::updateLocation(LOWORD(lParam), HIWORD(lParam));
         }
     }
 

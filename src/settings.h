@@ -26,12 +26,15 @@ namespace settings {
 
     extern std::wstring dirSave;
 
-    void updateSize(int width, int height);
-    void updateLocation(int x, int y);
-    void updateWindowState(bool isMaximized);
+    namespace mainWindow{
+        void updateSize(int width, int height);
+        void updateLocation(int x, int y);
+        void updateWindowState(bool isMaximized);
+        bool getUseDefaultPosition();
+    } // namespace mainWindow
 
     void readSettings();
     void saveSettings();
-}
+} // namespace settings
 
 #endif
