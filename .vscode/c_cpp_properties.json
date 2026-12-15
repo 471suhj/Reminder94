@@ -1,0 +1,25 @@
+
+{
+    "env": {
+        "myIncludePath": ["${workspaceFolder}\\src"],
+        "myDefines": ["UNICODE", "_UNICODE", "WINVER=0603"]
+    },
+    "configurations": [
+        {
+            "name": "debug",
+            "includePath": ["${myIncludePath}"],
+            "defines":[
+                "${myDefines}",
+                "IS_DEBUG"
+            ]
+        },
+        {
+            "name": "release",
+            "includePath": ["${myIncludePath}"],
+            "defines": [
+                "${myDefines}"
+            ]
+        }
+    ],
+    "version": 4
+}
