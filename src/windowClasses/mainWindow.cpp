@@ -85,9 +85,9 @@ HWND WndMainWindow::initialize(int nCmdShow) {
 
     HINSTANCE instanceHandle = WndWindow::getHInstance();
 
-    DWORD dwMaxim = 0;
+    DWORD windowStyle = WS_OVERLAPPEDWINDOW;
         if ((!settings::winPosUseDefault) && settings::winMaxim){
-            dwMaxim = WS_MAXIMIZE;
+        windowStyle |= WS_MAXIMIZE;
         }
 
     HMENU menu = LoadMenu(instanceHandle, MAKEINTRESOURCE(IDN_MNUMAIN));
@@ -96,7 +96,7 @@ HWND WndMainWindow::initialize(int nCmdShow) {
         0,                                 // Optional window styles.
         wndClassStatic,            // Window class
         APP_NAME, // Window text
-        WS_OVERLAPPEDWINDOW | dwMaxim,               // Window style
+        windowStyle,               // Window style
         // Size and position
         CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
         NULL,      // Parent window
