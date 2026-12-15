@@ -1,4 +1,4 @@
-// ERROR: available from CODE9
+// ERROR: available from CODE10
 
 constexpr wchar_t APP_NAME[] = L"ComphyCat Reminder";
 

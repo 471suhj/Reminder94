@@ -59,6 +59,7 @@
                 "-municode",
                 "-mwindows",
                 "-lcomctl32",
+                "-lntdll",
             ],
             "options": {
                 "cwd": "${workspaceFolder}",
@@ -92,6 +93,7 @@
                 "-municode",
                 "-mwindows",
                 "-lcomctl32",
+                "-lntdll",
             ],
             "options": {
                 "cwd": "${workspaceFolder}",
