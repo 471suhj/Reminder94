@@ -2,7 +2,7 @@
 {
     "env": {
         "myIncludePath": ["${workspaceFolder}\\src"],
-        "myDefines": ["UNICODE", "_UNICODE", "WINVER=0603"]
+        "myDefines": ["UNICODE", "_UNICODE", "WINVER=0x0603"]
     },
     "configurations": [
         {
@@ -10,14 +10,15 @@
             "includePath": ["${myIncludePath}"],
             "defines":[
                 "${myDefines}",
-                "IS_DEBUG"
+                "IS_DEBUG=1"
             ]
         },
         {
             "name": "release",
             "includePath": ["${myIncludePath}"],
             "defines": [
-                "${myDefines}"
+                "${myDefines}",
+                "IS_DEBUG=0"
             ]
         }
     ],
