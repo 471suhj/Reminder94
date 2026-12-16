@@ -7,7 +7,7 @@ namespace helper {
 
 RTL_OSVERSIONINFOW& getOsVersion();
 
-HMODULE getNtdll(DWORD* err);
+HMODULE getUser32(DWORD* err);
 
 unsigned int getDpiForWindow(HWND hWnd);
 
