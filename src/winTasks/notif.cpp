@@ -20,6 +20,10 @@ constexpr size_t BUF_SIZE_GETLASTERROR = 256;
 } // namespace
 
 void showErrorMessage(wstring errorText, bool forceExit, bool showSystemErrMsg/*=false*/, DWORD systemErrno/*=0*/){
+    if (!systemErrno) {
+        systemErrno = GetLastError();
+    }
+    
     wstring message = uiText::getTextPtr(UiText::StateChkErrMsg1) + errorText + uiText::getTextPtr(UiText::StateChkErrMsg2);
     
     if (forceExit) {
@@ -27,9 +31,6 @@ void showErrorMessage(wstring errorText, bool forceExit, bool showSystemErrMsg/*
     }
 
     if (showSystemErrMsg){
-        if (!systemErrno) {
-            systemErrno = GetLastError();
-        }
 
         wchar_t errorBuffer[BUF_SIZE_GETLASTERROR] = {};
         FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,

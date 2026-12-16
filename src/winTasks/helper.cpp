@@ -51,7 +51,7 @@ HMODULE getUser32(DWORD* err) {
 unsigned int getDpiForWindow(HWND hWnd) {
     static bool isFetched = false;
     static bool alwaysUseFallback = true;
-    static UINT (*func)(HWND) = nullptr;
+    static UINT (WINAPI *func)(HWND) = nullptr;
 
     if (!isFetched) {
         RTL_OSVERSIONINFOW& vi = helper::getOsVersion();
