@@ -154,8 +154,8 @@ void WndMainWindow::setWindowLocation() {
 
 }
 
-BOOL CALLBACK WndMainWindow::setFont(HWND hWnd, LPARAM lParam){
-    SendMessage(hWnd, WM_SETFONT, (WPARAM) lParam, 0);
+BOOL CALLBACK WndMainWindow::setFont(HWND hWnd_, LPARAM lParam){
+    SendMessage(hWnd_, WM_SETFONT, (WPARAM) lParam, 0);
     return TRUE; // to continue enumerating
 }
 

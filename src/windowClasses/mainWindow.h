@@ -36,7 +36,7 @@ private:
 
     void setupWindow(int nCmdShow);
     void setWindowLocation();
-    BOOL CALLBACK setFont(HWND hWnd, LPARAM lParam);
+    BOOL CALLBACK setFont(HWND hWnd_, LPARAM lParam);
 
     void windowPosChanged(WPARAM, LPARAM lParam);
 
