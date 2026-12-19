@@ -57,6 +57,16 @@ WndWindow::WndWindow(const wchar_t* wndClass_): wndClass(wndClass_) {
 
 }
 
+bool WndWindow::forceDelete() {
+    if (WndWindow::isEligibleForAutoDeletion()) {
+        return false;
+    }
+
+    delete this;
+
+    return true;
+}
+
 void WndWindow::initialize([[maybe_unused]] HWND hWnd_) {
     if (this->isInitialized) {
         return;
@@ -70,8 +80,10 @@ LRESULT WndWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) 
         case WM_NCDESTROY:
         {
             openWindows[wndClass].erase(hWnd_);
-            delete this;
 
+            if (this->isEligibleForAutoDeletion()) {
+                delete this;
+            }
             return 0;
         }
     }
@@ -83,4 +95,8 @@ void WndWindow::closeWindow() {
     if (this->isInitialized) {
         notif::showErrorMessageWhenApplicable(DestroyWindow(hWnd), L"7-1", false);
     }
+}
+
+bool WndWindow::isEligibleForAutoDeletion() {
+    return this->isInitialized;
 }

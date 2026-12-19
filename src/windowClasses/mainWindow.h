@@ -21,6 +21,8 @@ protected:
 
     virtual ~WndMainWindow() override;
 
+    virtual bool isEligibleForAutoDeletion() override;
+
 private:
 
     static bool isPropertySet;

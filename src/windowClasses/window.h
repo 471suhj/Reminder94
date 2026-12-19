@@ -31,6 +31,8 @@ public:
         return screen::reverseApplyDpiConversion(this->hWnd, val, false);
     }
 
+    bool forceDelete();
+
 protected:
 
     static bool trySetProperty(HINSTANCE hInstance_);
@@ -46,6 +48,8 @@ protected:
     virtual void closeWindow();
 
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    
+    virtual bool isEligibleForAutoDeletion();
 
 private:
 

@@ -78,6 +78,10 @@ WndMainWindow::~WndMainWindow() {
 
 }
 
+bool WndMainWindow::isEligibleForAutoDeletion() {
+    return this->isInitialized && WndWindow::isEligibleForAutoDeletion();
+}
+
 HWND WndMainWindow::initialize(int nCmdShow) {
     if (!isClassRegistered) {
         if (!tryRegisterClass()) {
