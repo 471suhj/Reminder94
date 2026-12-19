@@ -1,5 +1,6 @@
 #include "windowClasses/mainWindow.h"
 
+#include <algorithm>
 #include <windows.h>
 
 #include "winTasks/notif.h"
@@ -7,7 +8,7 @@
 #include "resources.h"
 #include "settings.h"
 
-// error: CODE 8, available from 5
+// error: CODE 8, available from 6
 
 using namespace std;
 
@@ -118,42 +119,72 @@ HWND WndMainWindow::initialize(int nCmdShow) {
 }
 
 void WndMainWindow::setupWindow([[maybe_unused]] int nCmdShow) {
-
+    setWindowLocation();
 }
 
-// wParam: The type of resizing requested
-// lParam: new width/height of the client area
-LRESULT WndMainWindow::windowResized(WPARAM wParam, LPARAM lParam){
-    if (wParam == SIZE_MAXIMIZED){
-        if (this->isInitialized) {
-            settings::mainWindow::updateWindowState(true);
-        }
-    } else if (!wParam){ // restored
-        settings::mainWindow::updateWindowState(false);
-        settings::mainWindow::updateSize(LOWORD(lParam), HIWORD(lParam));
+void WndMainWindow::setWindowLocation() {
+    if (settings::mainWindow::getUseDefaultPosition()) {
+        return;
     }
 
-    return 0; // should return zero.
+    int width = 0, height = 0, x = 0, y = 0;
+    settings::mainWindow::applyCascadeWhenNeeded();
+    settings::mainWindow::getSizeAndLocation(&x, &y, &width, &height);
+
+    x = pxU(x);
+    y = pxC(y);
+    width = max(pxC(width), GetSystemMetrics(SM_CXMINTRACK));
+    height = max(pxC(height), GetSystemMetrics(SM_CYMINTRACK));
+
+    MoveWindow(this->getHWnd(), x, y, width, height, FALSE); // needed to determine the monitor intersecting the most with the window in MonitorFromWindow
+
+    // adjust when the window goes out of screen
+    HMONITOR monitor = MonitorFromWindow(this->getHWnd(), MONITOR_DEFAULTTONEAREST);
+    MONITORINFO mi = {};
+    mi.cbSize = sizeof(MONITORINFO);
+    if (notif::showErrorMessageWhenApplicable(GetMonitorInfoW(monitor, &mi), L"8-5", false)){
+        if (mi.rcWork.right < x + width){
+            x = mi.rcWork.left;
+        }
+        if (mi.rcWork.bottom < y + height){
+            y = mi.rcWork.top;
+        }
+        MoveWindow(this->getHWnd(), x, y, width, height, FALSE);
+    }
+
 }
 
-LRESULT WndMainWindow::windowMoved(WPARAM, LPARAM lParam) {
+BOOL CALLBACK WndMainWindow::setFont(HWND hWnd, LPARAM lParam){
+    SendMessage(hWnd, WM_SETFONT, (WPARAM) lParam, 0);
+    return TRUE; // to continue enumerating
+}
+
+// NOTE on window positioning events
+// DefWindowProcW should be called to get WM_SIZE and WM_MOVE
+// windowPosChanged is needed: WM_SIZE and WM_MOVE will provide the values for client area.
+// using WM_SIZE and WM_MOVE instead: GetWindowRect returns both size and position, and calling it both on WM_SIZE and WM_MOVE is unnecessary
+// WM_SIZE is needed to determine the window state (maximized, ...), but it can also be done with GetWindowPlacement and then using the  showCmd field
+void WndMainWindow::windowPosChanged(WPARAM, LPARAM lParam){
+    WINDOWPOS* pos = reinterpret_cast<WINDOWPOS*>(lParam);
+
     WINDOWPLACEMENT wp = {};
     wp.length = sizeof(WINDOWPLACEMENT);
     if (notif::showErrorMessageWhenApplicable(GetWindowPlacement(this->getHWnd(), &wp), L"8-4", false)){
-        if (wp.showCmd == SW_SHOWNORMAL){
-            settings::mainWindow::updateLocation(LOWORD(lParam), HIWORD(lParam));
+        if (wp.showCmd == SW_NORMAL){
+            settings::mainWindow::updateLocation(rPxU(pos->x), rPxU(pos->y));
+            settings::mainWindow::updateSize(rPxC(pos->cx), rPxC(pos->cy));
+            settings::mainWindow::updateWindowState(false);
+        } else if (wp.showCmd == SW_MAXIMIZE) {
+            settings::mainWindow::updateWindowState(true);
         }
     }
-
-    return 0; // should return zero.
 }
 
 LRESULT WndMainWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch(uMsg) {
-        case WM_SIZE:
-            return windowResized(wParam, lParam);
-        case WM_MOVE:
-            return windowMoved(wParam, lParam);
+        case WM_WINDOWPOSCHANGED: // WM_SIZE, WM_MOVE not sent when WM_WINDOWPOSCHANGED is not handled by DefWindowProcW (the function sends WM_SIZE and WM_MOVE)
+            windowPosChanged(wParam, lParam);
+            return 0; // should always return zero.
     }
 
     return WndWindow::wndProc(hWnd_, uMsg, wParam, lParam);
