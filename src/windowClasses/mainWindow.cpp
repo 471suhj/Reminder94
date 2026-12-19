@@ -102,7 +102,7 @@ HWND WndMainWindow::initialize(int nCmdShow) {
         NULL,      // Parent window
         menu,      // Menu
         instanceHandle, // Instance handle
-        this       // Additional application data
+        static_cast<WndWindow*>(this)       // Additional application data
     );
 
     if (windowHandle) {
@@ -124,13 +124,13 @@ void WndMainWindow::setupWindow([[maybe_unused]] int nCmdShow) {
 // wParam: The type of resizing requested
 // lParam: new width/height of the client area
 LRESULT WndMainWindow::windowResized(WPARAM wParam, LPARAM lParam){
+    if (this->isInitialized) {
     if (wParam == SIZE_MAXIMIZED){
-        if (this->isInitialized) {
             settings::mainWindow::updateWindowState(true);
-        }
     } else if (!wParam){ // restored
         settings::mainWindow::updateWindowState(false);
         settings::mainWindow::updateSize(LOWORD(lParam), HIWORD(lParam));
+        }
     }
 
     return 0; // should return zero.
