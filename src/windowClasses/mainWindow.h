@@ -35,8 +35,10 @@ private:
     bool isInitialized = false;
 
     void setupWindow(int nCmdShow);
-    LRESULT windowResized(WPARAM wParam, LPARAM lParam);
-    LRESULT windowMoved(WPARAM, LPARAM lParam);
+    void setWindowLocation();
+    BOOL CALLBACK setFont(HWND hWnd, LPARAM lParam);
+
+    void windowPosChanged(WPARAM, LPARAM lParam);
 
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
 
