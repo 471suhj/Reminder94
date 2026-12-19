@@ -31,10 +31,6 @@ HINSTANCE WndWindow::getHInstance() {
     return hInstance;
 }
 
-HWND WndWindow::getHWnd() {
-    return this->hWnd;
-}
-
 LRESULT WndWindow::wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     wstring_view wndClassView(wndClass_);
     unordered_map<HWND, WndWindow*>& mapForWndClass = openWindows[wndClassView];
@@ -47,10 +43,14 @@ LRESULT WndWindow::wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg,
 
     auto window = mapForWndClass.find(hWnd);
     if (window == mapForWndClass.end()) {
-        return DefWindowProc(hWnd, uMsg, wParam, lParam);
+        return DefWindowProcW(hWnd, uMsg, wParam, lParam);
     }
     
     return window->second->wndProc(hWnd, uMsg, wParam, lParam);
+}
+
+HWND WndWindow::getHWnd() {
+    return this->hWnd;
 }
 
 WndWindow::WndWindow(const wchar_t* wndClass_): wndClass(wndClass_) {
@@ -76,7 +76,7 @@ LRESULT WndWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) 
         }
     }
 
-    return DefWindowProc(hWnd_, uMsg, wParam, lParam);
+    return DefWindowProcW(hWnd_, uMsg, wParam, lParam);
 }
 
 void WndWindow::closeWindow() {

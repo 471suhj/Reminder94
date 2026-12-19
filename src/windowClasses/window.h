@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <string_view>
 #include <windows.h>
+#include "winTasks/screen.h"
 
 class WndWindow {
 
@@ -14,10 +15,27 @@ public:
     WndWindow(WndWindow&) = delete;
     WndWindow& operator=(WndWindow&) = delete;
 
+    inline int pxC(int val) {
+        return screen::applyDpiConversion(this->hWnd, val, true);
+    }
+
+    inline int pxU(int val) {
+        return screen::applyDpiConversion(this->hWnd, val, false);
+    }
+
+    inline int rPxC(int val) {
+        return screen::reverseApplyDpiConversion(this->hWnd, val, true);
+    }
+
+    inline int rPxU(int val) {
+        return screen::reverseApplyDpiConversion(this->hWnd, val, false);
+    }
+
 protected:
 
     static bool trySetProperty(HINSTANCE hInstance_);
     static HINSTANCE getHInstance();
+    static LRESULT wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
     virtual ~WndWindow() = default;
 
@@ -28,8 +46,6 @@ protected:
     virtual void closeWindow();
 
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-    static LRESULT wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 private:
 
