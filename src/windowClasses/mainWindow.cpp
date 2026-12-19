@@ -8,7 +8,7 @@
 #include "resources.h"
 #include "settings.h"
 
-// error: CODE 8, available from 6
+// error: CODE 8, available from 7
 
 using namespace std;
 
@@ -65,6 +65,11 @@ LRESULT CALLBACK WndMainWindow::wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wPar
     return WndWindow::wndProcSorter(wndClassStatic, hWnd, uMsg, wParam, lParam);
 }
 
+BOOL CALLBACK WndMainWindow::setFont(HWND hWnd_, LPARAM lParam){
+    SendMessage(hWnd_, WM_SETFONT, (WPARAM) lParam, 0);
+    return TRUE; // to continue enumerating
+}
+
 WndMainWindow::WndMainWindow(): WndWindow(wndClassStatic) {
     
 }
@@ -118,8 +123,10 @@ HWND WndMainWindow::initialize(int nCmdShow) {
     return windowHandle;
 }
 
-void WndMainWindow::setupWindow([[maybe_unused]] int nCmdShow) {
+void WndMainWindow::setupWindow(int nCmdShow) {
     setWindowLocation();
+    setupControls();
+    showWindow(nCmdShow);
 }
 
 void WndMainWindow::setWindowLocation() {
@@ -154,9 +161,24 @@ void WndMainWindow::setWindowLocation() {
 
 }
 
-BOOL CALLBACK WndMainWindow::setFont(HWND hWnd_, LPARAM lParam){
-    SendMessage(hWnd_, WM_SETFONT, (WPARAM) lParam, 0);
-    return TRUE; // to continue enumerating
+void WndMainWindow::setupControls() {
+    // setup controls here
+
+    NONCLIENTMETRICSW ncm{};
+    ncm.cbSize = sizeof(ncm);
+    SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, 0, &ncm, 0);
+    HFONT font = CreateFontIndirectW(&(ncm.lfMenuFont));
+    notif::showErrorMessageWhenApplicable(font, L"8-6", false, true);
+
+    EnumChildWindows(this->getHWnd(), static_cast<WNDENUMPROC>(WndMainWindow::setFont), reinterpret_cast<LPARAM>(font));
+}
+
+void WndMainWindow::showWindow(int nCmdShow) {
+    if (nCmdShow == SW_SHOWDEFAULT && !settings::mainWindow::getUseDefaultPosition() && settings::mainWindow::getIfMaximized()) {
+        nCmdShow = SW_SHOWMAXIMIZED;
+    }
+
+    ShowWindow(this->getHWnd(), nCmdShow);
 }
 
 // NOTE on window positioning events
