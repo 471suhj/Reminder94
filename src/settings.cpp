@@ -45,6 +45,23 @@ bool settings::mainWindow::getUseDefaultPosition() {
     return winPosUseDefault;
 }
 
+void settings::mainWindow::getSizeAndLocation(int* x, int* y, int* width, int* height) {
+    *x = winPosX;
+    *y = winPosY;
+    *width = winWidth;
+    *height = winHeight;
+}
+
+void settings::mainWindow::applyCascadeWhenNeeded() {
+    if (winPosUsed) {
+        winPosX += CASCADE_OFFSET;
+        winPosY += CASCADE_OFFSET;
+    } else {
+        winPosUsed = true;
+    }
+    
+}
+
 static unsigned long long readWString(HANDLE handle, std::wstring* var){
     DWORD dwBytesRead = 0;
     DWORD readlength = sizeof(unsigned int);
