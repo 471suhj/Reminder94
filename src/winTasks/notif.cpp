@@ -20,7 +20,7 @@ constexpr size_t BUF_SIZE_GETLASTERROR = 256;
 } // namespace
 
 void showErrorMessage(wstring errorText, bool forceExit, bool showSystemErrMsg/*=false*/, DWORD systemErrno/*=0*/){
-    if (!systemErrno) {
+    if (!systemErrno && showSystemErrMsg) {
         systemErrno = GetLastError();
     }
     
