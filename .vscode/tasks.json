@@ -65,6 +65,9 @@
             ],
             "options": {
                 "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "C:\\msys64\\mingw64\\bin;${env:PATH}"
+                },
             },
             "problemMatcher": [
                 "$gcc",
@@ -102,6 +105,9 @@
             ],
             "options": {
                 "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "C:\\msys64\\mingw64\\bin;${env:PATH}"
+                },
             },
             "problemMatcher": [
                 "$gcc",
@@ -123,6 +129,9 @@
             ],
             "options": {
                 "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "C:\\msys64\\mingw64\\bin;${env:PATH}"
+                },
             },
             "problemMatcher": [
                 "$gcc"
