@@ -1,3 +1,6 @@
+#ifndef RESOURCES_H
+#define RESOURCES_H
+
 #define IDM_MANIFEST 1
 #define IDI_ICOMAIN  2
 #define IDI_ICOMAIN_SML 3
@@ -10,3 +13,5 @@
 #define ID_MI_PRINT 15
 #define ID_MI_EXIT  16
 #define ID_MI_ABOUT 21
+
+#endif
