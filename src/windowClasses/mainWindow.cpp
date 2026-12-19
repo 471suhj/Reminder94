@@ -86,9 +86,9 @@ HWND WndMainWindow::initialize(int nCmdShow) {
     HINSTANCE instanceHandle = WndWindow::getHInstance();
 
     DWORD windowStyle = WS_OVERLAPPEDWINDOW;
-        if ((!settings::winPosUseDefault) && settings::winMaxim){
+    if ((!settings::winPosUseDefault) && settings::winMaxim){
         windowStyle |= WS_MAXIMIZE;
-        }
+    }
 
     HMENU menu = LoadMenu(instanceHandle, MAKEINTRESOURCE(IDN_MNUMAIN));
 
@@ -125,11 +125,11 @@ void WndMainWindow::setupWindow([[maybe_unused]] int nCmdShow) {
 // lParam: new width/height of the client area
 LRESULT WndMainWindow::windowResized(WPARAM wParam, LPARAM lParam){
     if (this->isInitialized) {
-    if (wParam == SIZE_MAXIMIZED){
+        if (wParam == SIZE_MAXIMIZED){
             settings::mainWindow::updateWindowState(true);
-    } else if (!wParam){ // restored
-        settings::mainWindow::updateWindowState(false);
-        settings::mainWindow::updateSize(LOWORD(lParam), HIWORD(lParam));
+        } else if (!wParam){ // restored
+            settings::mainWindow::updateWindowState(false);
+            settings::mainWindow::updateSize(LOWORD(lParam), HIWORD(lParam));
         }
     }
 
