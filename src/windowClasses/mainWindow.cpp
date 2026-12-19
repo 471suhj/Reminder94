@@ -85,7 +85,7 @@ HWND WndMainWindow::initialize(int nCmdShow) {
         }
     }
 
-    if (isInitialized) {
+    if (this->isInitialized) {
         return WndWindow::getHWnd();
     }
 
@@ -115,7 +115,7 @@ HWND WndMainWindow::initialize(int nCmdShow) {
         WndWindow::initialize(windowHandle);
         this->setupWindow(nCmdShow);
 
-        isInitialized = true;
+        this->isInitialized = true;
     } else {
         DestroyMenu(menu);
     }

@@ -58,11 +58,11 @@ WndWindow::WndWindow(const wchar_t* wndClass_): wndClass(wndClass_) {
 }
 
 void WndWindow::initialize([[maybe_unused]] HWND hWnd_) {
-    if (isInitialized) {
+    if (this->isInitialized) {
         return;
     }
 
-    isInitialized = true;
+    this->isInitialized = true;
 }
 
 LRESULT WndWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
@@ -80,7 +80,7 @@ LRESULT WndWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) 
 }
 
 void WndWindow::closeWindow() {
-    if (isInitialized) {
+    if (this->isInitialized) {
         notif::showErrorMessageWhenApplicable(DestroyWindow(hWnd), L"7-1", false);
     }
 }
