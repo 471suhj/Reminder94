@@ -37,7 +37,7 @@ HMODULE getUser32(DWORD* err) {
     static HMODULE hMod = nullptr;
     
     if (!isFetched) {
-        hMod = GetModuleHandle(L"user32.dll");
+        hMod = GetModuleHandleW(L"user32.dll");
         if (hMod) {
             isFetched = true;
         } else if (err) {

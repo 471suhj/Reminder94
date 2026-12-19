@@ -46,9 +46,9 @@ bool WndMainWindow::tryRegisterClass() {
     wndClass.hInstance = hInstance;
     wndClass.style = CS_DBLCLKS;
     wndClass.lpszClassName = wndClassStatic;
-    wndClass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
-    wndClass.hIconSm = static_cast<HICON>(LoadImage(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));
-    wndClass.hCursor = LoadCursor(NULL, IDC_ARROW); // needs to be null to load standard!
+    wndClass.hIcon = LoadIconW(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
+    wndClass.hIconSm = static_cast<HICON>(LoadImageW(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));
+    wndClass.hCursor = LoadCursorW(NULL, IDC_ARROW); // needs to be null to load standard!
 
     if (!RegisterClassEx(&wndClass)){
         notif::showErrorMessage(L"8-1", true);
@@ -90,7 +90,7 @@ HWND WndMainWindow::initialize(int nCmdShow) {
         windowStyle |= WS_MAXIMIZE;
         }
 
-    HMENU menu = LoadMenu(instanceHandle, MAKEINTRESOURCE(IDN_MNUMAIN));
+    HMENU menu = LoadMenuW(instanceHandle, MAKEINTRESOURCE(IDN_MNUMAIN));
 
     HWND windowHandle = CreateWindowExW(
         0,                                 // Optional window styles.
