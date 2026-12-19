@@ -31,6 +31,7 @@ namespace settings {
         void updateLocation(int x, int y);
         void updateWindowState(bool isMaximized);
         bool getUseDefaultPosition();
+        bool getIfMaximized();
         void getSizeAndLocation(int* x, int* y, int* width, int* height);
         void applyCascadeWhenNeeded();
     } // namespace mainWindow

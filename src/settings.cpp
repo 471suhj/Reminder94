@@ -45,6 +45,10 @@ bool settings::mainWindow::getUseDefaultPosition() {
     return winPosUseDefault;
 }
 
+bool settings::mainWindow::getIfMaximized() {
+    return winMaxim;
+}
+
 void settings::mainWindow::getSizeAndLocation(int* x, int* y, int* width, int* height) {
     *x = winPosX;
     *y = winPosY;
