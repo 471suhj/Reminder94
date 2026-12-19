@@ -5,8 +5,8 @@
 
 namespace screen {
 
-unsigned int applyDpiConversion(HWND hWnd, unsigned int val, bool useCached);
-
+int applyDpiConversion(HWND hWnd, int val, bool useCached);
+int reverseApplyDpiConversion(HWND hWnd, int val, bool useCached);
 
 } // namespace screen
 
