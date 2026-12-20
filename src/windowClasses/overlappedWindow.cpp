@@ -5,6 +5,7 @@
 
 #include "settings.h"
 #include "winTasks/notif.h"
+#include "winTasks/helper.h"
 
 // error: CODE 7, available from 3
 
@@ -49,12 +50,32 @@ LRESULT WndOverlapped::wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT u
     return window->second->wndProc(hWnd, uMsg, wParam, lParam);
 }
 
+BOOL CALLBACK WndOverlapped::setFont(HWND hWnd_, LPARAM lParam){
+    SendMessageW(hWnd_, WM_SETFONT, static_cast<WPARAM>(lParam), FALSE);
+    return TRUE; // to continue enumerating
+}
+
+BOOL CALLBACK WndOverlapped::updateFont(HWND hWnd_, LPARAM lParam){
+    SendMessageW(hWnd_, WM_SETFONT, static_cast<WPARAM>(lParam), TRUE);
+    return TRUE; // to continue enumerating
+}
+
 HWND WndOverlapped::getHWnd() {
     return this->hWnd;
 }
 
 WndOverlapped::WndOverlapped(const wchar_t* wndClass_): wndClass(wndClass_) {
 
+}
+
+WndOverlapped::~WndOverlapped() {
+    if (hFont) {
+        DeleteObject(hFont);
+    }
+
+    if (hFontOld) {
+        DeleteObject(hFontOld);
+    }
 }
 
 bool WndOverlapped::forceDelete() {
@@ -67,12 +88,64 @@ bool WndOverlapped::forceDelete() {
     return true;
 }
 
+HFONT WndOverlapped::getFont(bool update) {
+    if (hFont && update) {
+        if (hFontOld) {
+            DeleteObject(hFontOld);
+        }
+        hFontOld = hFont;
+        hFont = nullptr;
+    }
+
+    if (!hFont) {
+        NONCLIENTMETRICSW ncm{};
+        ncm.cbSize = sizeof(ncm);
+        helper::systemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, 0, &ncm, 0, helper::getDpiForWindow(hWnd));
+        hFont = CreateFontIndirectW(&(ncm.lfMessageFont));
+        notif::showErrorMessageWhenApplicable(hFont, L"8-6", false, true);
+    }
+
+    return hFont;
+}
+
+void WndOverlapped::deleteOldFont() {
+    if (hFontOld) {
+        DeleteObject(hFontOld);
+        hFontOld = nullptr;
+    }
+}
+
 void WndOverlapped::initialize([[maybe_unused]] HWND hWnd_) {
     if (this->isInitialized) {
         return;
     }
 
+    setupControls();
+
     this->isInitialized = true;
+}
+
+void WndOverlapped::setupControls() {
+    // setup controls here
+
+    this->setAllFonts(this->getFont(false), false);
+}
+
+void WndOverlapped::setAllFonts(HFONT font, bool update) {
+    if (font) {
+        EnumChildWindows(this->getHWnd(), static_cast<WNDENUMPROC>(update ? WndOverlapped::updateFont : WndOverlapped::setFont), reinterpret_cast<LPARAM>(font));
+    }
+}
+
+LRESULT WndOverlapped::dpiChanged([[maybe_unused]] WPARAM wParam, LPARAM lParam) {
+    this->setAllFonts(getFont(true), true);
+    deleteOldFont();
+
+    const RECT* newLoc = reinterpret_cast<const RECT*>(lParam);
+
+    MoveWindow(hWnd, newLoc->left, newLoc->top, newLoc->right - newLoc->left, newLoc->bottom - newLoc->top, TRUE);
+
+    return 0; // should always return zero.
 }
 
 LRESULT WndOverlapped::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
@@ -86,6 +159,9 @@ LRESULT WndOverlapped::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             return 0;
         }
+
+        case WM_DPICHANGED:
+            return dpiChanged(wParam, lParam);
     }
 
     return DefWindowProcW(hWnd_, uMsg, wParam, lParam);

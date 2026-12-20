@@ -32,24 +32,36 @@ public:
     }
 
     bool forceDelete();
+    
+    HFONT getFont(bool update);
 
 protected:
 
     static bool trySetProperty(HINSTANCE hInstance_);
     static HINSTANCE getHInstance();
     static LRESULT wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    static BOOL CALLBACK setFont(HWND hWnd_, LPARAM lParam);
+    static BOOL CALLBACK updateFont(HWND hWnd_, LPARAM lParam);
 
-    virtual ~WndOverlapped() = default;
+    virtual ~WndOverlapped();
 
     void initialize(HWND hWnd);
+
+    virtual void setupControls();
+
+    virtual void setAllFonts(HFONT font, bool update);
 
     HWND getHWnd();
 
     virtual void closeWindow();
 
+    virtual LRESULT dpiChanged(WPARAM wParam, LPARAM lParam);
+
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
     
     virtual bool isEligibleForAutoDeletion();
+
+    void deleteOldFont();
 
 private:
 
@@ -61,6 +73,8 @@ private:
     bool isInitialized = false;
 
     HWND hWnd = nullptr;
+    HFONT hFont = nullptr;
+    HFONT hFontOld = nullptr;
 
 };
 

@@ -33,13 +33,11 @@ private:
 
     static bool tryRegisterClass();
     static LRESULT CALLBACK wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-    static BOOL CALLBACK setFont(HWND hWnd_, LPARAM lParam);
 
     bool isInitialized = false;
 
     void setupWindow(int nCmdShow);
     void setWindowLocation();
-    void setupControls();
     void showWindow(int nCmdShow);
 
     void windowPosChanged(WPARAM, LPARAM lParam);

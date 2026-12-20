@@ -56,10 +56,10 @@ void settings::mainWindow::getSizeAndLocation(int* x, int* y, int* width, int* h
     *height = winHeight;
 }
 
-void settings::mainWindow::applyCascadeWhenNeeded() {
+void settings::mainWindow::applyCascadeWhenNeeded(int offset) {
     if (winPosUsed) {
-        winPosX += CASCADE_OFFSET;
-        winPosY += CASCADE_OFFSET;
+        winPosX += offset;
+        winPosY += offset;
     } else {
         winPosUsed = true;
     }

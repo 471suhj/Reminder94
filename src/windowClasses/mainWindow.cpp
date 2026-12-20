@@ -65,11 +65,6 @@ LRESULT CALLBACK WndMainWindow::wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wPar
     return WndOverlapped::wndProcSorter(wndClassStatic, hWnd, uMsg, wParam, lParam);
 }
 
-BOOL CALLBACK WndMainWindow::setFont(HWND hWnd_, LPARAM lParam){
-    SendMessage(hWnd_, WM_SETFONT, (WPARAM) lParam, 0);
-    return TRUE; // to continue enumerating
-}
-
 WndMainWindow::WndMainWindow(): WndOverlapped(wndClassStatic) {
     
 }
@@ -129,7 +124,6 @@ HWND WndMainWindow::initialize(int nCmdShow) {
 
 void WndMainWindow::setupWindow(int nCmdShow) {
     setWindowLocation();
-    setupControls();
     showWindow(nCmdShow);
 }
 
@@ -138,16 +132,19 @@ void WndMainWindow::setWindowLocation() {
         return;
     }
 
-    int width = 0, height = 0, x = 0, y = 0;
-    settings::mainWindow::applyCascadeWhenNeeded();
-    settings::mainWindow::getSizeAndLocation(&x, &y, &width, &height);
+    int rawWidth = 0, rawHeight = 0, width = 0, height = 0, x = 0, y = 0;
+    settings::mainWindow::applyCascadeWhenNeeded(pxU(CASCADE_OFFSET));
+    settings::mainWindow::getSizeAndLocation(&x, &y, &rawWidth, &rawHeight);
 
-    x = pxU(x);
-    y = pxC(y);
-    width = max(pxC(width), GetSystemMetrics(SM_CXMINTRACK));
-    height = max(pxC(height), GetSystemMetrics(SM_CYMINTRACK));
+    width = max(pxC(rawWidth), GetSystemMetrics(SM_CXMINTRACK));
+    height = max(pxC(rawHeight), GetSystemMetrics(SM_CYMINTRACK));
 
+    // why raw x, y values are stored: multiplying the value by reverse-DPI may result in a meaningless position: not every monitor has top-left coordinate of (0, 0)
     MoveWindow(this->getHWnd(), x, y, width, height, FALSE); // needed to determine the monitor intersecting the most with the window in MonitorFromWindow
+
+    width = max(pxU(rawWidth), GetSystemMetrics(SM_CXMINTRACK)); // need uncached version: MoveWindow may have changed the monitor the window is placed in.
+    height = max(pxC(rawHeight), GetSystemMetrics(SM_CYMINTRACK));
+    MoveWindow(this->getHWnd(), x, y, width, height, FALSE);
 
     // adjust when the window goes out of screen
     HMONITOR monitor = MonitorFromWindow(this->getHWnd(), MONITOR_DEFAULTTONEAREST);
@@ -163,18 +160,6 @@ void WndMainWindow::setWindowLocation() {
         MoveWindow(this->getHWnd(), x, y, width, height, FALSE);
     }
 
-}
-
-void WndMainWindow::setupControls() {
-    // setup controls here
-
-    NONCLIENTMETRICSW ncm{};
-    ncm.cbSize = sizeof(ncm);
-    SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, 0, &ncm, 0);
-    HFONT font = CreateFontIndirectW(&(ncm.lfMenuFont));
-    notif::showErrorMessageWhenApplicable(font, L"8-6", false, true);
-
-    EnumChildWindows(this->getHWnd(), static_cast<WNDENUMPROC>(WndMainWindow::setFont), reinterpret_cast<LPARAM>(font));
 }
 
 void WndMainWindow::showWindow(int nCmdShow) {
@@ -201,8 +186,8 @@ void WndMainWindow::windowPosChanged(WPARAM, LPARAM lParam){
     wp.length = sizeof(WINDOWPLACEMENT);
     if (notif::showErrorMessageWhenApplicable(GetWindowPlacement(this->getHWnd(), &wp), L"8-4", false)){
         if (wp.showCmd == SW_NORMAL){
-            settings::mainWindow::updateLocation(rPxU(pos->x), rPxU(pos->y));
-            settings::mainWindow::updateSize(rPxC(pos->cx), rPxC(pos->cy));
+            settings::mainWindow::updateLocation(pos->x, pos->y);
+            settings::mainWindow::updateSize(rPxU(pos->cx), rPxU(pos->cy));
             settings::mainWindow::updateWindowState(false);
         } else if (wp.showCmd == SW_MAXIMIZE) {
             settings::mainWindow::updateWindowState(true);

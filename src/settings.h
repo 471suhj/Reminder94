@@ -33,7 +33,7 @@ namespace settings {
         bool getUseDefaultPosition();
         bool getIfMaximized();
         void getSizeAndLocation(int* x, int* y, int* width, int* height);
-        void applyCascadeWhenNeeded();
+        void applyCascadeWhenNeeded(int offset);
     } // namespace mainWindow
 
     void readSettings();
