@@ -15,7 +15,7 @@ public:
     WndMainWindow(WndMainWindow&) = delete;
     WndMainWindow& operator=(WndMainWindow&) = delete;
 
-    HWND initialize(int nCmdShow);
+    HWND initialize(int nCmdShow) override;
 
 protected:
 
@@ -36,9 +36,10 @@ private:
 
     bool isInitialized = false;
 
-    void setupWindow(int nCmdShow);
-    void setWindowLocation();
-    void showWindow(int nCmdShow);
+    virtual bool tryRegisterClassInst() override;
+    virtual HWND createWindow() override;
+    virtual void setWindowLocation() override;
+    virtual void showWindow(int nCmdShow) override;
 
     void windowPosChanged(WPARAM, LPARAM lParam);
 

@@ -115,20 +115,36 @@ void WndOverlapped::deleteOldFont() {
     }
 }
 
-void WndOverlapped::initialize([[maybe_unused]] HWND hWnd_) {
-    if (this->isInitialized) {
-        return;
+HWND WndOverlapped::initialize(int nCmdShow) {
+    if (!this->tryRegisterClassInst()) {
+        return 0;
     }
 
-    setupControls();
+    if (this->isInitialized) {
+        return this->getHWnd();
+    }
 
-    this->isInitialized = true;
+    HWND windowHandle = this->createWindow();
+
+    if (windowHandle) {
+        this->setWindowLocation();
+        this->setupControls();
+        this->showWindow(nCmdShow);
+
+        this->isInitialized = true;
+    }
+
+    return windowHandle;
 }
 
 void WndOverlapped::setupControls() {
     // setup controls here
 
     this->setAllFonts(this->getFont(false), false);
+}
+
+void WndOverlapped::showWindow(int nCmdShow) {
+    ShowWindow(this->hWnd, nCmdShow);
 }
 
 void WndOverlapped::setAllFonts(HFONT font, bool update) {
@@ -138,12 +154,12 @@ void WndOverlapped::setAllFonts(HFONT font, bool update) {
 }
 
 LRESULT WndOverlapped::dpiChanged([[maybe_unused]] WPARAM wParam, LPARAM lParam) {
-    this->setAllFonts(getFont(true), true);
-    deleteOldFont();
-
     const RECT* newLoc = reinterpret_cast<const RECT*>(lParam);
 
     MoveWindow(hWnd, newLoc->left, newLoc->top, newLoc->right - newLoc->left, newLoc->bottom - newLoc->top, TRUE);
+
+    this->setAllFonts(getFont(true), true);
+    deleteOldFont();
 
     return 0; // should always return zero.
 }

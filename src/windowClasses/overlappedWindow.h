@@ -1,5 +1,5 @@
-#ifndef WINDOW_CLASSES__WINDOW_H
-#define WINDOW_CLASSES__WINDOW_H
+#ifndef WINDOW_CLASSES__OVERLAPPED_WINDOW_H
+#define WINDOW_CLASSES__OVERLAPPED_WINDOW_H
 
 #include <unordered_map>
 #include <string_view>
@@ -31,6 +31,8 @@ public:
         return screen::reverseApplyDpiConversion(this->hWnd, val, false);
     }
 
+    virtual HWND initialize(int nCmdShow);
+
     bool forceDelete();
     
     HFONT getFont(bool update);
@@ -45,9 +47,15 @@ protected:
 
     virtual ~WndOverlapped();
 
-    void initialize(HWND hWnd);
+    virtual bool tryRegisterClassInst() = 0;
+
+    virtual HWND createWindow() = 0;
+
+    virtual void setWindowLocation() = 0;
 
     virtual void setupControls();
+
+    virtual void showWindow(int nCmdShow);
 
     virtual void setAllFonts(HFONT font, bool update);
 

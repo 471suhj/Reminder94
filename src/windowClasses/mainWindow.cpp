@@ -78,16 +78,23 @@ bool WndMainWindow::isEligibleForAutoDeletion() {
 }
 
 HWND WndMainWindow::initialize(int nCmdShow) {
-    if (!isClassRegistered) {
-        if (!tryRegisterClass()) {
-            return 0;
-        }
-    }
-
     if (this->isInitialized) {
         return WndOverlapped::getHWnd();
     }
 
+    HWND windowHandle = WndOverlapped::initialize(nCmdShow);
+    if (windowHandle) {
+        this->isInitialized = true;
+    }
+
+    return windowHandle;
+}
+
+bool WndMainWindow::tryRegisterClassInst() {
+    return tryRegisterClass();
+}
+
+HWND WndMainWindow::createWindow() {
     HINSTANCE instanceHandle = WndOverlapped::getHInstance();
 
     DWORD windowStyle = WS_OVERLAPPEDWINDOW;
@@ -110,21 +117,11 @@ HWND WndMainWindow::initialize(int nCmdShow) {
         static_cast<WndOverlapped*>(this)       // Additional application data
     );
 
-    if (windowHandle) {
-        WndOverlapped::initialize(windowHandle);
-        this->setupWindow(nCmdShow);
-
-        this->isInitialized = true;
-    } else {
+    if (!windowHandle) {
         DestroyMenu(menu);
     }
 
     return windowHandle;
-}
-
-void WndMainWindow::setupWindow(int nCmdShow) {
-    setWindowLocation();
-    showWindow(nCmdShow);
 }
 
 void WndMainWindow::setWindowLocation() {
@@ -167,7 +164,7 @@ void WndMainWindow::showWindow(int nCmdShow) {
         nCmdShow = SW_SHOWMAXIMIZED;
     }
 
-    ShowWindow(this->getHWnd(), nCmdShow);
+    WndOverlapped::showWindow(nCmdShow);
 }
 
 // NOTE on window positioning events
