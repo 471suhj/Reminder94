@@ -30,8 +30,8 @@ void mainwin::registMainWndCls(HINSTANCE hInstance){
     wcMain.hInstance = hInstance;
     wcMain.style = CS_DBLCLKS;
     wcMain.lpszClassName = msgwin::wcMainWndCls;
-    wcMain.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
-    wcMain.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN_SML));
+    wcMain.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(RES_ICON_MAIN));
+    wcMain.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(RES_ICON_MAIN_SML));
     wcMain.hCursor = LoadCursor(NULL, IDC_ARROW); // needs to be null to load standard!
 
     if (!RegisterClassEx(&wcMain)){
@@ -58,7 +58,7 @@ HWND mainwin::createWnd(const wchar_t* wndClass){
         // Size and position
         CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
         NULL,      // Parent window
-        LoadMenu(hInstance, MAKEINTRESOURCE(IDN_MNUMAIN)),      // Menu
+        LoadMenu(hInstance, MAKEINTRESOURCE(RES_MENUEX_MAINWND_MAIN)),      // Menu
         hInstance, // Instance handle
         NULL       // Additional application data
     );

@@ -93,7 +93,7 @@ ATOM msgwin::registMsgWndCls(HINSTANCE hInstance){
     wcMsg.style = 0;
     wcMsg.lpfnWndProc = msgwin::MsgWndProc;
     wcMsg.hInstance = hInstance;
-    wcMsg.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICOMAIN));
+    wcMsg.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(RES_ICON_MAIN));
     wcMsg.lpszClassName = msgwin::wcMsgWndCls;
 
     ATOM atmWcMsg = RegisterClass(&wcMsg);
