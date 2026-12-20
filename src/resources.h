@@ -1,7 +1,6 @@
 #ifndef RESOURCES_H
 #define RESOURCES_H
 
-#define RES_MANIFEST 1
 #define RES_ICON_MAIN  2
 #define RES_ICON_MAIN_SML 3
 

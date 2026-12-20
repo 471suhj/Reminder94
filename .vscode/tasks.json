@@ -9,7 +9,7 @@
             "dependsOn": [
                 "create output directories",
                 "clear temp",
-                "windres",
+                "windres debug",
                 "mingw64 sourceOnly debug",
             ],
             "group": {
@@ -26,7 +26,7 @@
             "dependsOn": [
                 "create output directories",
                 "clear temp",
-                "windres",
+                "windres release",
                 "mingw64 sourceOnly release",
             ],
             "group": {
@@ -49,8 +49,9 @@
                 "-Isrc",
                 "-DUNICODE",
                 "-D_UNICODE",
-                "-DIS_DEBUG=1",
                 "-DWINVER=0x0603",
+                "-DIS_DEBUG=1",
+                "-DIS_PRERELEASE=1",
                 "-g",
                 "src\\*.cpp",
                 "src\\winTasks\\*.cpp",
@@ -89,8 +90,9 @@
                 "-Isrc",
                 "-DUNICODE",
                 "-D_UNICODE",
-                "-DIS_DEBUG=0",
                 "-DWINVER=0x0603",
+                "-DIS_DEBUG=0",
+                "-DIS_PRERELEASE=1",
                 "-static",
                 "src\\*.cpp",
                 "src\\winTasks\\*.cpp",
@@ -117,11 +119,37 @@
         },
         { 
             "type": "shell",
-            "label": "windres",
+            "label": "windres debug",
             "command": "C:\\msys64\\mingw64\\bin\\windres.exe",
             "args": [
                 "-DUNICODE",
                 "-D_UNICODE",
+                "-DIS_DEBUG=1",
+                "-DIS_PRERELEASE=1",
+                "-i",
+                "src\\resources.rc",
+                "-o",
+                "temp\\resources.o",
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "C:\\msys64\\mingw64\\bin;${env:PATH}"
+                },
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+        },
+        { 
+            "type": "shell",
+            "label": "windres release",
+            "command": "C:\\msys64\\mingw64\\bin\\windres.exe",
+            "args": [
+                "-DUNICODE",
+                "-D_UNICODE",
+                "-DIS_DEBUG=0",
+                "-DIS_PRERELEASE=1",
                 "-i",
                 "src\\resources.rc",
                 "-o",

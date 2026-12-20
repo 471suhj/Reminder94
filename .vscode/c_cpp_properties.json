@@ -2,7 +2,7 @@
 {
     "env": {
         "myIncludePath": ["${workspaceFolder}\\src"],
-        "myDefines": ["UNICODE", "_UNICODE", "WINVER=0x0603"]
+        "myDefines": ["UNICODE", "_UNICODE", "WINVER=0x0603", "IS_PRERELEASE=1"]
     },
     "configurations": [
         {
