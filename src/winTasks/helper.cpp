@@ -16,6 +16,28 @@ namespace {
 
 constexpr DWORD WIN100_1607 = 14393;
 
+template<typename F>
+F getProcedure(HMODULE module, DWORD errFetchingModule, const char* functionName, DWORD major, DWORD minor, DWORD build) {
+    RTL_OSVERSIONINFOW& vi = helper::getOsVersion();
+
+    if (vi.dwMajorVersion < major || (vi.dwMajorVersion == major && vi.dwMinorVersion < minor) || (vi.dwMajorVersion == major && vi.dwMinorVersion == minor && vi.dwBuildNumber < build)) {
+        return nullptr;
+    }
+
+    if (!module) {
+        notif::showErrorMessage(L"9-1", false, true, errFetchingModule);
+        return nullptr;
+    }
+
+    F func = reinterpret_cast<F>(reinterpret_cast<void*>(GetProcAddress(module, functionName)));
+    if (!func) {
+        notif::showErrorMessage(L"9-2", false, true, GetLastError());
+        return nullptr;
+    }
+
+    return func;
+}
+
 } // namespace
     
 RTL_OSVERSIONINFOW& getOsVersion() {
@@ -52,30 +74,16 @@ HMODULE getUser32(DWORD* err) {
 unsigned int getDpiForWindow(HWND hWnd) {
     static bool isFetched = false;
     static bool alwaysUseFallback = true;
-    static UINT (WINAPI *func)(HWND) = nullptr;
+    static GetDpiForWindowType func = nullptr;
 
     if (!isFetched) {
-        RTL_OSVERSIONINFOW& vi = helper::getOsVersion();
 
-        if (vi.dwMajorVersion < 10 || /*(vi.dwMajorVersion == 10 && vi.dwMinorVersion < 0) (unsigned < 0 is always false)||*/ (vi.dwMajorVersion == 10 && vi.dwMinorVersion == 0 && vi.dwBuildNumber < WIN100_1607)) {
-            alwaysUseFallback = true;
-        } else {
-            DWORD errFetchingDll;
-            HMODULE user32 = getUser32(&errFetchingDll);
-            if (!user32) {
-                alwaysUseFallback = true;
-                notif::showErrorMessage(L"9-1", false, true, errFetchingDll);
-            } else {
-                func = reinterpret_cast<UINT (WINAPI*)(HWND)>(reinterpret_cast<void*>(GetProcAddress(user32, "GetDpiForWindow")));
-                if (!func) {
-                    alwaysUseFallback = true;
-                    notif::showErrorMessage(L"9-2", false, true, GetLastError());
-                } else {
-                    alwaysUseFallback = false;
-                }
-            }
-        }
+        DWORD errFetchingModule = 0;
+        HMODULE module = getUser32(&errFetchingModule);
+        func = getProcedure<GetDpiForWindowType>(module, errFetchingModule, "GetDpiForWindow", 10, 0, WIN100_1607);
 
+        alwaysUseFallback = !func;
+        
         isFetched = true;
     }
 
@@ -92,6 +100,29 @@ unsigned int getDpiForWindow(HWND hWnd) {
     }
 
     return func(hWnd);
+}
+
+BOOL systemParametersInfoForDpi(UINT uiAction,UINT uiParam,PVOID pvParam,UINT fWinIni, UINT dpi) {
+    static bool isFetched = false;
+    static bool alwaysUseFallback = true;
+    static SystemParametersInfoForDpiType func = nullptr;
+
+    if (!isFetched) {
+
+        DWORD errFetchingModule = 0;
+        HMODULE module = getUser32(&errFetchingModule);
+        func = getProcedure<SystemParametersInfoForDpiType>(module, errFetchingModule, "SystemParametersInfoForDpi", 10, 0, WIN100_1607);
+
+        alwaysUseFallback = !func;
+        
+        isFetched = true;
+    }
+
+    if (alwaysUseFallback) {
+        return SystemParametersInfoW(uiAction, uiParam, pvParam, fWinIni);
+    }
+
+    return func(uiAction, uiParam, pvParam, fWinIni, dpi);
 }
 
 } // namespace helper
