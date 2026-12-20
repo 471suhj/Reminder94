@@ -6,14 +6,14 @@
 #include <windows.h>
 #include "winTasks/screen.h"
 
-class WndWindow {
+class WndOverlapped {
 
 public:
 
-    WndWindow(const wchar_t* wndClass_);
-    WndWindow() = delete;
-    WndWindow(WndWindow&) = delete;
-    WndWindow& operator=(WndWindow&) = delete;
+    WndOverlapped(const wchar_t* wndClass_);
+    WndOverlapped() = delete;
+    WndOverlapped(WndOverlapped&) = delete;
+    WndOverlapped& operator=(WndOverlapped&) = delete;
 
     inline int pxC(int val) {
         return screen::applyDpiConversion(this->hWnd, val, true);
@@ -39,7 +39,7 @@ protected:
     static HINSTANCE getHInstance();
     static LRESULT wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-    virtual ~WndWindow() = default;
+    virtual ~WndOverlapped() = default;
 
     void initialize(HWND hWnd);
 
@@ -55,7 +55,7 @@ private:
 
     static bool isPropertySet;
     static HINSTANCE hInstance;
-    static std::unordered_map<std::wstring_view, std::unordered_map<HWND, WndWindow*>> openWindows;
+    static std::unordered_map<std::wstring_view, std::unordered_map<HWND, WndOverlapped*>> openWindows;
 
     const wchar_t* wndClass;
     bool isInitialized = false;

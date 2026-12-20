@@ -3,9 +3,9 @@
 
 #include <windows.h>
 
-#include "windowClasses/window.h"
+#include "windowClasses/overlappedWindow.h"
 
-class WndMainWindow: public WndWindow {
+class WndMainWindow: public WndOverlapped {
 
 public:
 

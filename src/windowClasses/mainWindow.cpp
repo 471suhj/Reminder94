@@ -22,7 +22,7 @@ bool WndMainWindow::trySetProperty(HINSTANCE hInstance_) {
         return false;
     }
 
-    WndWindow::trySetProperty(hInstance_);
+    WndOverlapped::trySetProperty(hInstance_);
 
     isPropertySet = true;
 
@@ -38,7 +38,7 @@ bool WndMainWindow::tryRegisterClass() {
         return false;
     }
 
-    HINSTANCE hInstance = WndWindow::getHInstance();
+    HINSTANCE hInstance = WndOverlapped::getHInstance();
 
     WNDCLASSEX wndClass = {};
 
@@ -62,7 +62,7 @@ bool WndMainWindow::tryRegisterClass() {
 }
 
 LRESULT CALLBACK WndMainWindow::wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-    return WndWindow::wndProcSorter(wndClassStatic, hWnd, uMsg, wParam, lParam);
+    return WndOverlapped::wndProcSorter(wndClassStatic, hWnd, uMsg, wParam, lParam);
 }
 
 BOOL CALLBACK WndMainWindow::setFont(HWND hWnd_, LPARAM lParam){
@@ -70,7 +70,7 @@ BOOL CALLBACK WndMainWindow::setFont(HWND hWnd_, LPARAM lParam){
     return TRUE; // to continue enumerating
 }
 
-WndMainWindow::WndMainWindow(): WndWindow(wndClassStatic) {
+WndMainWindow::WndMainWindow(): WndOverlapped(wndClassStatic) {
     
 }
 
@@ -79,7 +79,7 @@ WndMainWindow::~WndMainWindow() {
 }
 
 bool WndMainWindow::isEligibleForAutoDeletion() {
-    return this->isInitialized && WndWindow::isEligibleForAutoDeletion();
+    return this->isInitialized && WndOverlapped::isEligibleForAutoDeletion();
 }
 
 HWND WndMainWindow::initialize(int nCmdShow) {
@@ -90,10 +90,10 @@ HWND WndMainWindow::initialize(int nCmdShow) {
     }
 
     if (this->isInitialized) {
-        return WndWindow::getHWnd();
+        return WndOverlapped::getHWnd();
     }
 
-    HINSTANCE instanceHandle = WndWindow::getHInstance();
+    HINSTANCE instanceHandle = WndOverlapped::getHInstance();
 
     DWORD windowStyle = WS_OVERLAPPEDWINDOW;
     if ((!settings::winPosUseDefault) && settings::winMaxim){
@@ -112,11 +112,11 @@ HWND WndMainWindow::initialize(int nCmdShow) {
         NULL,      // Parent window
         menu,      // Menu
         instanceHandle, // Instance handle
-        static_cast<WndWindow*>(this)       // Additional application data
+        static_cast<WndOverlapped*>(this)       // Additional application data
     );
 
     if (windowHandle) {
-        WndWindow::initialize(windowHandle);
+        WndOverlapped::initialize(windowHandle);
         this->setupWindow(nCmdShow);
 
         this->isInitialized = true;
@@ -217,5 +217,5 @@ LRESULT WndMainWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lPar
             return 0; // should always return zero.
     }
 
-    return WndWindow::wndProc(hWnd_, uMsg, wParam, lParam);
+    return WndOverlapped::wndProc(hWnd_, uMsg, wParam, lParam);
 }

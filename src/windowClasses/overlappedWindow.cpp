@@ -1,4 +1,4 @@
-#include "windowClasses/window.h"
+#include "windowClasses/overlappedWindow.h"
 
 #include <string_view>
 #include <windows.h>
@@ -10,12 +10,12 @@
 
 using namespace std;
 
-bool WndWindow::isPropertySet = false;
-HINSTANCE WndWindow::hInstance = nullptr;
-unordered_map<wstring_view, unordered_map<HWND, WndWindow*>> WndWindow::openWindows;
+bool WndOverlapped::isPropertySet = false;
+HINSTANCE WndOverlapped::hInstance = nullptr;
+unordered_map<wstring_view, unordered_map<HWND, WndOverlapped*>> WndOverlapped::openWindows;
 
 // false when already set
-bool WndWindow::trySetProperty(HINSTANCE hInstance_) {
+bool WndOverlapped::trySetProperty(HINSTANCE hInstance_) {
     if (isPropertySet) {
         return false;
     }
@@ -27,16 +27,16 @@ bool WndWindow::trySetProperty(HINSTANCE hInstance_) {
     return true;
 }
 
-HINSTANCE WndWindow::getHInstance() {
+HINSTANCE WndOverlapped::getHInstance() {
     return hInstance;
 }
 
-LRESULT WndWindow::wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+LRESULT WndOverlapped::wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     wstring_view wndClassView(wndClass_);
-    unordered_map<HWND, WndWindow*>& mapForWndClass = openWindows[wndClassView];
+    unordered_map<HWND, WndOverlapped*>& mapForWndClass = openWindows[wndClassView];
 
     if (uMsg == WM_NCCREATE) {
-        WndWindow* newWindow = static_cast<WndWindow*>(reinterpret_cast<CREATESTRUCT*>(lParam)->lpCreateParams);
+        WndOverlapped* newWindow = static_cast<WndOverlapped*>(reinterpret_cast<CREATESTRUCT*>(lParam)->lpCreateParams);
         mapForWndClass.insert({hWnd, newWindow});
         newWindow->hWnd = hWnd;
     }
@@ -49,16 +49,16 @@ LRESULT WndWindow::wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg,
     return window->second->wndProc(hWnd, uMsg, wParam, lParam);
 }
 
-HWND WndWindow::getHWnd() {
+HWND WndOverlapped::getHWnd() {
     return this->hWnd;
 }
 
-WndWindow::WndWindow(const wchar_t* wndClass_): wndClass(wndClass_) {
+WndOverlapped::WndOverlapped(const wchar_t* wndClass_): wndClass(wndClass_) {
 
 }
 
-bool WndWindow::forceDelete() {
-    if (WndWindow::isEligibleForAutoDeletion()) {
+bool WndOverlapped::forceDelete() {
+    if (WndOverlapped::isEligibleForAutoDeletion()) {
         return false;
     }
 
@@ -67,7 +67,7 @@ bool WndWindow::forceDelete() {
     return true;
 }
 
-void WndWindow::initialize([[maybe_unused]] HWND hWnd_) {
+void WndOverlapped::initialize([[maybe_unused]] HWND hWnd_) {
     if (this->isInitialized) {
         return;
     }
@@ -75,7 +75,7 @@ void WndWindow::initialize([[maybe_unused]] HWND hWnd_) {
     this->isInitialized = true;
 }
 
-LRESULT WndWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+LRESULT WndOverlapped::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_NCDESTROY:
         {
@@ -91,12 +91,12 @@ LRESULT WndWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) 
     return DefWindowProcW(hWnd_, uMsg, wParam, lParam);
 }
 
-void WndWindow::closeWindow() {
+void WndOverlapped::closeWindow() {
     if (this->isInitialized) {
         notif::showErrorMessageWhenApplicable(DestroyWindow(hWnd), L"7-1", false);
     }
 }
 
-bool WndWindow::isEligibleForAutoDeletion() {
+bool WndOverlapped::isEligibleForAutoDeletion() {
     return this->isInitialized;
 }
