@@ -1,7 +1,8 @@
 #include "winTasks/helper.h"
 
 #include <windows.h>
-#include "notif.h"
+#include "winTasks/notif.h"
+#include "winTasks/handle.h"
 
 // error: CODE 9, available from 2
 
@@ -79,11 +80,11 @@ unsigned int getDpiForWindow(HWND hWnd) {
     }
 
     if (alwaysUseFallback) {
-        const HDC hdc = GetDC(hWnd);
+        HDCHandle hdcHandle(hWnd);
     
-        int ret = GetDeviceCaps(hdc, LOGPIXELSX);
+        int ret = GetDeviceCaps(hdcHandle.value(), LOGPIXELSX);
 
-        ReleaseDC(hWnd, hdc);
+        hdcHandle.tryRelease();
         if (ret < 0) {
             return 0;
         }
