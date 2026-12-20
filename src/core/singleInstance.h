@@ -1,0 +1,6 @@
+#ifndef CORE__SINGLE_INSTANCE_H
+#define CORE__SINGLE_INSTANCE_H
+
+
+
+#endif
