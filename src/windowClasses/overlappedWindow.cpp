@@ -153,7 +153,7 @@ void WndOverlapped::setAllFonts(HFONT font, bool update) {
     }
 }
 
-LRESULT WndOverlapped::dpiChanged([[maybe_unused]] WPARAM wParam, LPARAM lParam) {
+LRESULT WndOverlapped::onDpiChanged([[maybe_unused]] WPARAM wParam, LPARAM lParam) {
     const RECT* newLoc = reinterpret_cast<const RECT*>(lParam);
 
     MoveWindow(hWnd, newLoc->left, newLoc->top, newLoc->right - newLoc->left, newLoc->bottom - newLoc->top, TRUE);
@@ -177,7 +177,7 @@ LRESULT WndOverlapped::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lPar
         }
 
         case WM_DPICHANGED:
-            return dpiChanged(wParam, lParam);
+            return onDpiChanged(wParam, lParam);
     }
 
     return DefWindowProcW(hWnd_, uMsg, wParam, lParam);

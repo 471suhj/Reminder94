@@ -51,7 +51,7 @@ bool WndMainWindow::tryRegisterClass() {
     wndClass.hIconSm = static_cast<HICON>(LoadImageW(hInstance, MAKEINTRESOURCE(RES_ICON_MAIN_SML), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));
     wndClass.hCursor = LoadCursorW(NULL, IDC_ARROW); // needs to be null to load standard!
 
-    if (!RegisterClassEx(&wndClass)){
+    if (!RegisterClassExW(&wndClass)){
         notif::showErrorMessage(L"8-1", true);
         return false;
     }
@@ -172,7 +172,7 @@ void WndMainWindow::showWindow(int nCmdShow) {
 // windowPosChanged is needed: WM_SIZE and WM_MOVE will provide the values for client area.
 // using WM_SIZE and WM_MOVE instead: GetWindowRect returns both size and position, and calling it both on WM_SIZE and WM_MOVE is unnecessary
 // WM_SIZE is needed to determine the window state (maximized, ...), but it can also be done with GetWindowPlacement and then using the  showCmd field
-void WndMainWindow::windowPosChanged(WPARAM, LPARAM lParam){
+void WndMainWindow::onWindowPosChanged(WPARAM, LPARAM lParam){
     if (!(this->isInitialized)) {
         return;
     }
@@ -195,7 +195,7 @@ void WndMainWindow::windowPosChanged(WPARAM, LPARAM lParam){
 LRESULT WndMainWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch(uMsg) {
         case WM_WINDOWPOSCHANGED: // WM_SIZE, WM_MOVE not sent when WM_WINDOWPOSCHANGED is not handled by DefWindowProcW (the function sends WM_SIZE and WM_MOVE)
-            windowPosChanged(wParam, lParam);
+            onWindowPosChanged(wParam, lParam);
             return 0; // should always return zero.
     }
 

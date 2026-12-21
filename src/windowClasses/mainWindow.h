@@ -11,6 +11,19 @@ public:
 
     static bool trySetProperty(HINSTANCE hInstance_);
 
+private:
+
+    static bool isPropertySet;
+
+    static bool isClassRegistered;
+
+    static constexpr wchar_t wndClassStatic[] = L"MainWndClass";
+
+    static bool tryRegisterClass();
+    static LRESULT CALLBACK wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+public:
+
     WndMainWindow();
     WndMainWindow(WndMainWindow&) = delete;
     WndMainWindow& operator=(WndMainWindow&) = delete;
@@ -25,15 +38,6 @@ protected:
 
 private:
 
-    static bool isPropertySet;
-
-    static bool isClassRegistered;
-
-    static constexpr const wchar_t* wndClassStatic = L"MainWndClass";
-
-    static bool tryRegisterClass();
-    static LRESULT CALLBACK wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
     bool isInitialized = false;
 
     virtual bool tryRegisterClassInst() override;
@@ -41,7 +45,7 @@ private:
     virtual void setWindowLocation() override;
     virtual void showWindow(int nCmdShow) override;
 
-    void windowPosChanged(WPARAM, LPARAM lParam);
+    void onWindowPosChanged(WPARAM, LPARAM lParam);
 
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
 

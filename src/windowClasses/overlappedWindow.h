@@ -8,6 +8,20 @@
 
 class WndOverlapped {
 
+protected:
+
+    static bool trySetProperty(HINSTANCE hInstance_);
+    static HINSTANCE getHInstance();
+    static LRESULT wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    static BOOL CALLBACK setFont(HWND hWnd_, LPARAM lParam);
+    static BOOL CALLBACK updateFont(HWND hWnd_, LPARAM lParam);
+
+private:
+
+    static bool isPropertySet;
+    static HINSTANCE hInstance;
+    static std::unordered_map<std::wstring_view, std::unordered_map<HWND, WndOverlapped*>> openWindows;
+
 public:
 
     WndOverlapped(const wchar_t* wndClass_);
@@ -39,12 +53,6 @@ public:
 
 protected:
 
-    static bool trySetProperty(HINSTANCE hInstance_);
-    static HINSTANCE getHInstance();
-    static LRESULT wndProcSorter(const wchar_t* wndClass_, HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-    static BOOL CALLBACK setFont(HWND hWnd_, LPARAM lParam);
-    static BOOL CALLBACK updateFont(HWND hWnd_, LPARAM lParam);
-
     virtual ~WndOverlapped();
 
     virtual bool tryRegisterClassInst() = 0;
@@ -63,7 +71,7 @@ protected:
 
     virtual void closeWindow();
 
-    virtual LRESULT dpiChanged(WPARAM wParam, LPARAM lParam);
+    virtual LRESULT onDpiChanged(WPARAM wParam, LPARAM lParam);
 
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
     
@@ -72,10 +80,6 @@ protected:
     void deleteOldFont();
 
 private:
-
-    static bool isPropertySet;
-    static HINSTANCE hInstance;
-    static std::unordered_map<std::wstring_view, std::unordered_map<HWND, WndOverlapped*>> openWindows;
 
     const wchar_t* wndClass;
     bool isInitialized = false;
