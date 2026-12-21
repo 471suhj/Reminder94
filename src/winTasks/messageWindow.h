@@ -7,6 +7,12 @@ namespace messageWindow {
 
 void initialize(HINSTANCE hInstance);
 
+namespace singleInstance {
+
+HWND getOtherWindow(bool *isSuccess);
+
+} // namespace singleInstance
+
 } // namespace messageWindow
 
 #endif
