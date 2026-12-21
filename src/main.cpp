@@ -11,6 +11,7 @@
 #include "mainwin.h"
 #include "settings.h"
 #include "winTasks/notif.h"
+#include "winTasks/registration.h"
 
 /* 
 Minimum Required OS: Windows 8.1
@@ -39,7 +40,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstanc
     msgwin::setMessages();
 
     // register common controls for use
-    msgwin::registControls();
+    registration::registerControls();
    
     // register message window class
     msgwin::registMsgWndCls(hInstance);
