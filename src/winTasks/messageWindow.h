@@ -11,6 +11,8 @@ namespace singleInstance {
 
 HWND getOtherWindow(bool *isSuccess);
 
+void passArgsToRunningProcess(HWND targetHWnd, HWND myHWnd, PWSTR args, PWSTR workingDirectory, int nCmdShow);
+
 } // namespace singleInstance
 
 } // namespace messageWindow

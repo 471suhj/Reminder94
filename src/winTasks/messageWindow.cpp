@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <thread>
+#include <cwchar>
 #include <windows.h>
 #include "resources.h"
 #include "winTasks/notif.h"
@@ -10,18 +11,21 @@
 
 // error: CODE 10, available from 3
 
+using namespace std;
+
 namespace messageWindow {
 
 namespace {
 
-UINT WM_CPH_SINGL_INST = 0;
-UINT WM_CPH_DOCOPEN = 0;
-UINT WM_CPH_GET_FOCUS = 0;
+UINT WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG = 0;
+UINT WM_CPH_SINGLE_INST_GET_NCMDSHOW = 0;
+
+constexpr ULONG_PTR DATA_SINGLE_INST_ARGS = 1;
+constexpr ULONG_PTR DATA_SINGLE_INST_WORKING_DIR = 2;
 
 void registerMessage() {
-    WM_CPH_SINGL_INST = RegisterWindowMessage(L"Rem94_CPH_SINGL_INST");
-    WM_CPH_DOCOPEN = RegisterWindowMessage(L"Rem94_CPH_DOCOPEN");
-    WM_CPH_GET_FOCUS = RegisterWindowMessage(L"Rem94_CPH_GET_FOCUS");
+    WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG = RegisterWindowMessage(L"Rem94_CPH_SINGLE_INST_GET_HWND_TO_SETFG");
+    WM_CPH_SINGLE_INST_GET_NCMDSHOW = RegisterWindowMessage(L"Rem94_CPH_SINGLE_INST_GET_NCMDSHOW");
 }
 
 LRESULT onDestroy() {
@@ -32,10 +36,60 @@ LRESULT onDestroy() {
     return 0; // should always return zero.
 }
 
+LRESULT onCopyData_singleInstSaveWorkingDirectory([[maybe_unused]] HWND caller, [[maybe_unused]] COPYDATASTRUCT* dataInfo) {
+    return TRUE;
+}
+
+LRESULT onCopyData_singleInstArgs([[maybe_unused]] HWND caller, [[maybe_unused]] COPYDATASTRUCT* dataInfo) {
+
+    return TRUE; // should always return true
+}
+
+LRESULT onCopyData(WPARAM wParam, LPARAM lParam) {
+    if (!lParam) {
+        return FALSE;
+    }
+
+    COPYDATASTRUCT* dataInfo = reinterpret_cast<COPYDATASTRUCT*>(lParam);
+
+    if (!(dataInfo->lpData)) {
+        return FALSE;
+    }
+    
+    switch (dataInfo->dwData) {
+        case DATA_SINGLE_INST_WORKING_DIR:
+            return onCopyData_singleInstSaveWorkingDirectory(reinterpret_cast<HWND>(wParam), dataInfo);
+        case DATA_SINGLE_INST_ARGS:
+            return onCopyData_singleInstArgs(reinterpret_cast<HWND>(wParam), dataInfo);
+    }
+
+    return FALSE; // should return false when unhandled
+}
+
+LRESULT onGetHWndToSetForeground(WPARAM, LPARAM) {
+    return reinterpret_cast<LRESULT>(session::getLastAccessedWindow());
+}
+
+LRESULT onSingleInstGetNCmdShow([[maybe_unused]] WPARAM wParam, [[maybe_unused]] LPARAM lParam) {
+    return TRUE;
+}
+
 LRESULT CALLBACK messageWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam){
+    if (uMsg >= 0xC000) {
+        if (uMsg == WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG) {
+            return onGetHWndToSetForeground(wParam, lParam);
+        }
+
+        if (uMsg == WM_CPH_SINGLE_INST_GET_NCMDSHOW) {
+            return onSingleInstGetNCmdShow(wParam, lParam);
+        }
+    }
+
     switch (uMsg) {
         case WM_DESTROY:
             return onDestroy();
+        case WM_COPYDATA:
+            return onCopyData(wParam, lParam);
     }
 
     return DefWindowProcW(hWnd, uMsg, wParam, lParam);
@@ -112,6 +166,35 @@ HWND getOtherWindow(bool* isSuccess) {
     } else {
         *isSuccess = false;
         return nullptr;
+    }
+}
+
+void passArgsToRunningProcess(HWND targetHWnd, HWND myHWnd, PWSTR args, PWSTR workingDirectory, int nCmdShow) {
+    int argLength = wcslen(args); // excludes null-termination
+
+    if (argLength > 0) {
+
+        COPYDATASTRUCT dirInfo{};
+        dirInfo.dwData = DATA_SINGLE_INST_WORKING_DIR;
+        dirInfo.lpData = workingDirectory;
+        dirInfo.cbData = sizeof(wchar_t) * (wcslen(workingDirectory) + 1);
+        
+        SendMessageW(targetHWnd, WM_COPYDATA, reinterpret_cast<WPARAM>(myHWnd), reinterpret_cast<LPARAM>(&dirInfo));
+        
+        SendMessageW(targetHWnd, WM_CPH_SINGLE_INST_GET_NCMDSHOW, reinterpret_cast<WPARAM>(myHWnd), reinterpret_cast<LPARAM>(reinterpret_cast<void*>(nCmdShow)));
+
+        COPYDATASTRUCT data{};
+        data.dwData = DATA_SINGLE_INST_ARGS;
+        data.lpData = args;
+        data.cbData = sizeof(wchar_t) * (argLength + 1);
+
+        SendMessageW(targetHWnd, WM_COPYDATA, reinterpret_cast<WPARAM>(myHWnd), reinterpret_cast<LPARAM>(&data));
+    }
+
+    HWND winHandle = reinterpret_cast<HWND>(SendMessageW(targetHWnd, WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG, static_cast<WPARAM>(NULL), static_cast<LPARAM>(NULL)));
+
+    if (winHandle) { // winHandle may be null when no window is shown yet. in that case setting foreground here is unnecessary: a window will be shown there eventually.
+        SetForegroundWindow(winHandle);
     }
 }
 
