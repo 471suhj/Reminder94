@@ -9,9 +9,13 @@ constexpr wchar_t APP_NAME[] = L"ComphyCat Reminder";
 constexpr wchar_t APP_GUID[] = APP_GUID_STRING; // type check needed
 constexpr wchar_t MSG_WINDOW_CLASS_NAME[] = L"MessageWndClass-" APP_GUID_STRING;
 static_assert(sizeof(MSG_WINDOW_CLASS_NAME)/sizeof(wchar_t) <= 256);
+#undef APP_GUID_STRING
 
 constexpr unsigned long long APP_SETTINGSFILE_ID = 7328611144207304737ULL;
 
 constexpr int CASCADE_OFFSET = 25;
+
+constexpr int SINGLE_INSTANCE_WINDOW_WAIT_TIMES = 5;
+constexpr int SINGLE_INSTANCE_WINDOW_WAIT_MSECONDS = 1000;
 
 #endif

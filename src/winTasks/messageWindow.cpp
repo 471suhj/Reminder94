@@ -1,5 +1,7 @@
 #include "winTasks/messageWindow.h"
 
+#include <chrono>
+#include <thread>
 #include <windows.h>
 #include "resources.h"
 #include "winTasks/notif.h"
@@ -96,7 +98,14 @@ HWND getOtherWindow(bool* isSuccess) {
         *isSuccess = true;
         return nullptr;
     } else if (err == ERROR_ALREADY_EXISTS) {
-        HWND otherWindow = FindWindowExW(HWND_MESSAGE, NULL, MSG_WINDOW_CLASS_NAME, NULL);
+        HWND otherWindow = nullptr;
+        for (int i = 0; i < SINGLE_INSTANCE_WINDOW_WAIT_TIMES; i++) {
+            otherWindow = FindWindowExW(HWND_MESSAGE, NULL, MSG_WINDOW_CLASS_NAME, NULL);
+            if (otherWindow) {
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(SINGLE_INSTANCE_WINDOW_WAIT_MSECONDS));
+        }
 
         *isSuccess = static_cast<bool>(otherWindow);
         return otherWindow;
