@@ -5,6 +5,13 @@
 
 #include "windowClasses/overlappedWindow.h"
 
+class WndMainWindow;
+
+struct WndMainCallbacks {
+    void (*onObjectDeletion)(WndOverlapped* inst);
+    void (*onActivate)(WndMainWindow* inst);
+};
+
 class WndMainWindow: public WndOverlapped {
 
 public:
@@ -24,9 +31,10 @@ private:
 
 public:
 
-    WndMainWindow();
+    WndMainWindow() = delete;
     WndMainWindow(WndMainWindow&) = delete;
     WndMainWindow& operator=(WndMainWindow&) = delete;
+    WndMainWindow(WndMainCallbacks cb);
 
     HWND initialize(int nCmdShow) override;
 
@@ -39,6 +47,7 @@ protected:
 private:
 
     bool isInitialized = false;
+    WndMainCallbacks callbacks;
 
     virtual bool tryRegisterClassInst() override;
     virtual HWND createWindow() override;

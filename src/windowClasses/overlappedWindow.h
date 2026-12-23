@@ -24,7 +24,7 @@ private:
 
 public:
 
-    WndOverlapped(const wchar_t* wndClass_);
+    WndOverlapped(const wchar_t* wndClass_, void (*onObjectDeletion_)(WndOverlapped* inst));
     WndOverlapped() = delete;
     WndOverlapped(WndOverlapped&) = delete;
     WndOverlapped& operator=(WndOverlapped&) = delete;
@@ -83,11 +83,13 @@ private:
 
     const wchar_t* wndClass;
     bool isInitialized = false;
+    void (*onObjectDeletion)(WndOverlapped* inst);
 
     HWND hWnd = nullptr;
     HFONT hFont = nullptr;
     HFONT hFontOld = nullptr;
 
+    void deleteInstance();
 };
 
 #endif

@@ -64,7 +64,7 @@ HWND WndOverlapped::getHWnd() {
     return this->hWnd;
 }
 
-WndOverlapped::WndOverlapped(const wchar_t* wndClass_): wndClass(wndClass_) {
+WndOverlapped::WndOverlapped(const wchar_t* wndClass_, void (*onObjectDeletion_)(WndOverlapped* inst)): wndClass{wndClass_}, onObjectDeletion{onObjectDeletion_} {
 
 }
 
@@ -83,7 +83,7 @@ bool WndOverlapped::forceDelete() {
         return false;
     }
 
-    delete this;
+    this->deleteInstance();
 
     return true;
 }
@@ -171,7 +171,7 @@ LRESULT WndOverlapped::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lPar
             openWindows[wndClass].erase(hWnd_);
 
             if (this->isEligibleForAutoDeletion()) {
-                delete this;
+                this->deleteInstance();
             }
             return 0;
         }
@@ -191,4 +191,12 @@ void WndOverlapped::closeWindow() {
 
 bool WndOverlapped::isEligibleForAutoDeletion() {
     return this->isInitialized;
+}
+
+void WndOverlapped::deleteInstance() {
+    if (onObjectDeletion) {
+        onObjectDeletion(this);
+    }
+
+    delete this;
 }

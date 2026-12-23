@@ -65,7 +65,7 @@ LRESULT CALLBACK WndMainWindow::wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wPar
     return WndOverlapped::wndProcSorter(wndClassStatic, hWnd, uMsg, wParam, lParam);
 }
 
-WndMainWindow::WndMainWindow(): WndOverlapped(wndClassStatic) {
+WndMainWindow::WndMainWindow(WndMainCallbacks cb): WndOverlapped(wndClassStatic, cb.onObjectDeletion), callbacks{cb} {
     
 }
 
