@@ -51,6 +51,8 @@ public:
     
     HFONT getFont(bool update);
 
+    HWND getHWnd();
+
 protected:
 
     virtual ~WndOverlapped();
@@ -66,8 +68,6 @@ protected:
     virtual void showWindow(int nCmdShow);
 
     virtual void setAllFonts(HFONT font, bool update);
-
-    HWND getHWnd();
 
     virtual void closeWindow();
 

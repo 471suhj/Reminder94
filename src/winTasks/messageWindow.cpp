@@ -67,7 +67,12 @@ LRESULT onCopyData(WPARAM wParam, LPARAM lParam) {
 }
 
 LRESULT onGetHWndToSetForeground(WPARAM, LPARAM) {
-    return reinterpret_cast<LRESULT>(session::getLastAccessedWindow());
+    WndMainWindow* window = session::getLastAccessedWindow();
+    if (!window) {
+        return 0;
+    }
+
+    return reinterpret_cast<LRESULT>(window->getHWnd());
 }
 
 LRESULT onSingleInstGetNCmdShow([[maybe_unused]] WPARAM wParam, [[maybe_unused]] LPARAM lParam) {
