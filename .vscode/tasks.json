@@ -50,6 +50,7 @@
                 "-DUNICODE",
                 "-D_UNICODE",
                 "-DWINVER=0x0603",
+                "-D_WIN32_WINNT=0x0603",
                 "-DIS_DEBUG=1",
                 "-DIS_PRERELEASE=1",
                 "-g",
@@ -92,6 +93,7 @@
                 "-DUNICODE",
                 "-D_UNICODE",
                 "-DWINVER=0x0603",
+                "-D_WIN32_WINNT=0x0603",
                 "-DIS_DEBUG=0",
                 "-DIS_PRERELEASE=1",
                 "-static",
@@ -126,6 +128,8 @@
             "args": [
                 "-DUNICODE",
                 "-D_UNICODE",
+                "-DWINVER=0x0603",
+                "-D_WIN32_WINNT=0x0603",
                 "-DIS_DEBUG=1",
                 "-DIS_PRERELEASE=1",
                 "-i",
@@ -150,6 +154,8 @@
             "args": [
                 "-DUNICODE",
                 "-D_UNICODE",
+                "-DWINVER=0x0603",
+                "-D_WIN32_WINNT=0x0603",
                 "-DIS_DEBUG=0",
                 "-DIS_PRERELEASE=1",
                 "-i",
