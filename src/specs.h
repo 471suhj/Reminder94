@@ -1,7 +1,7 @@
 #ifndef SPECS_H
 #define SPECS_H
 
-// ERROR: available from CODE12
+// ERROR: available from CODE13
 
 constexpr wchar_t APP_NAME[] = L"ComphyCat Reminder";
 
@@ -17,6 +17,7 @@ constexpr int CASCADE_OFFSET = 25;
 
 constexpr int SINGLE_INSTANCE_WINDOW_WAIT_TIMES = 5;
 constexpr int SINGLE_INSTANCE_WINDOW_WAIT_MSECONDS = 1000;
-constexpr unsigned int SINGLE_INSTANCE_MESSAGE_WAIT_MSECONDS = 1000;
+constexpr int SINGLE_INSTANCE_REQUEST_ORIGIN_COUNT = 7;
+constexpr int SINGLE_INSTANCE_REQUEST_TIMEOUT_SECONDS = 20;
 
 #endif

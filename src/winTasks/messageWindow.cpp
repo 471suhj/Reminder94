@@ -3,13 +3,16 @@
 #include <chrono>
 #include <thread>
 #include <cwchar>
+#include <utility>
+#include <queue>
+#include <array>
 #include <windows.h>
 #include "resources.h"
 #include "winTasks/notif.h"
-#include "core/session.h"
+#include "core/sessionManager.h"
 #include "specs.h"
 
-// error: CODE 10, available from 3
+// error: CODE 10, available from 5
 
 using namespace std;
 
@@ -17,32 +20,129 @@ namespace messageWindow {
 
 namespace {
 
+HWND hWndMessageWindow = nullptr;
+
+bool isTerminationAllowed = false;
+bool isTerminationPending = false;
+
 UINT WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG = 0;
 UINT WM_CPH_SINGLE_INST_GET_NCMDSHOW = 0;
 
-constexpr ULONG_PTR DATA_SINGLE_INST_ARGS = 1;
-constexpr ULONG_PTR DATA_SINGLE_INST_WORKING_DIR = 2;
+enum: ULONG_PTR {
+    DATA_SINGLE_INST_ARGS = 1,
+    DATA_SINGLE_INST_WORKING_DIR,
+};
 
-void registerMessage() {
-    WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG = RegisterWindowMessage(L"Rem94_CPH_SINGLE_INST_GET_HWND_TO_SETFG");
-    WM_CPH_SINGLE_INST_GET_NCMDSHOW = RegisterWindowMessage(L"Rem94_CPH_SINGLE_INST_GET_NCMDSHOW");
+enum: UINT {
+    WMA_FILEQUEUE_READY = WM_APP,
+};
+
+namespace singleInstance_ {
+
+struct SingleInstanceRequest {
+    bool isOccupied = false;
+    HWND hWnd = nullptr;
+    wstring workingDirectory;
+    wstring args;
+    int nCmdShow = 0;
+    chrono::time_point<chrono::system_clock> requestTime;
+};
+
+array<SingleInstanceRequest, SINGLE_INSTANCE_REQUEST_ORIGIN_COUNT> singleInstanceRequest = {};
+queue<SingleInstanceRequest> fileOpenQueue;
+
+LRESULT onCopyData_saveWorkingDirectory(HWND caller, COPYDATASTRUCT* dataInfo) {
+    int indexToUse = -1;
+    for (size_t i = 0; i < singleInstanceRequest.size(); i++) {
+        SingleInstanceRequest& requestCell = singleInstanceRequest[i];
+        if (requestCell.isOccupied && requestCell.hWnd == caller) {
+            indexToUse = i;
+            break;
+        }
+
+        if (indexToUse >= 0) {
+            continue;
+        }
+
+        if (!requestCell.isOccupied || (requestCell.requestTime + chrono::seconds(SINGLE_INSTANCE_REQUEST_TIMEOUT_SECONDS) < chrono::system_clock::now())) {
+            indexToUse = i; // do not break: same hWnd takes higher precedence.
+        }
+    }
+    
+    if (indexToUse < 0) {
+        return FALSE;
+    }
+    
+    SingleInstanceRequest& requestStruct = singleInstanceRequest[indexToUse];
+    requestStruct.isOccupied = true;
+    requestStruct.hWnd = caller;
+    requestStruct.requestTime = chrono::system_clock::now();
+    requestStruct.workingDirectory = move(wstring(reinterpret_cast<wchar_t*>(dataInfo->lpData), (dataInfo->cbData)/sizeof(wchar_t) - 1));
+    requestStruct.args = L"";
+    requestStruct.nCmdShow = SW_NORMAL;
+
+    return TRUE;
 }
 
+LRESULT onCopyData_args(HWND caller, COPYDATASTRUCT* dataInfo) {
+    for (size_t i = 0; i < singleInstanceRequest.size(); i++) {
+        SingleInstanceRequest& request = singleInstanceRequest[i];
+        if (request.isOccupied && request.hWnd == caller) {
+            request.args = move(wstring(reinterpret_cast<wchar_t*>(dataInfo->lpData), (dataInfo->cbData)/sizeof(wchar_t) - 1));
+            fileOpenQueue.push(request);
+            PostMessageW(hWndMessageWindow, WMA_FILEQUEUE_READY, reinterpret_cast<WPARAM>(nullptr), reinterpret_cast<LPARAM>(nullptr));
+            request.isOccupied = false;
+            return TRUE;
+        }
+    }
+
+    return FALSE; // should always return true
+}
+
+LRESULT onGetNCmdShow(WPARAM wParam, LPARAM lParam) {
+    HWND caller = reinterpret_cast<HWND>(wParam);
+    int nCmdShow = static_cast<int>(lParam);
+
+    for (size_t i = 0; i < singleInstanceRequest.size(); i++) {
+        if (singleInstanceRequest[i].isOccupied && singleInstanceRequest[i].hWnd == caller) {
+            singleInstanceRequest[i].nCmdShow = nCmdShow;
+        }
+    }
+
+    return TRUE;
+}
+
+LRESULT onFileQueueReady(WPARAM, LPARAM) {
+    static bool isUnderProcess = false;
+    if (isUnderProcess) {
+        return TRUE;
+    }
+    isUnderProcess = true;
+
+    while (!fileOpenQueue.empty()) {
+        SingleInstanceRequest& request = fileOpenQueue.front();
+
+        sessionManager::startSessionsWithArgs(request.workingDirectory, request.args, request.nCmdShow);
+
+        fileOpenQueue.pop();
+    }
+
+    isUnderProcess = false;
+
+    return TRUE;
+}
+
+} // namespace singleInstance_
+
+
+namespace callbacks {
+
 LRESULT onDestroy() {
-    session::prepareForAppTermination();
+    sessionManager::prepareForAppTermination();
 
     PostQuitMessage(0);
 
     return 0; // should always return zero.
-}
-
-LRESULT onCopyData_singleInstSaveWorkingDirectory([[maybe_unused]] HWND caller, [[maybe_unused]] COPYDATASTRUCT* dataInfo) {
-    return TRUE;
-}
-
-LRESULT onCopyData_singleInstArgs([[maybe_unused]] HWND caller, [[maybe_unused]] COPYDATASTRUCT* dataInfo) {
-
-    return TRUE; // should always return true
 }
 
 LRESULT onCopyData(WPARAM wParam, LPARAM lParam) {
@@ -58,25 +158,21 @@ LRESULT onCopyData(WPARAM wParam, LPARAM lParam) {
     
     switch (dataInfo->dwData) {
         case DATA_SINGLE_INST_WORKING_DIR:
-            return onCopyData_singleInstSaveWorkingDirectory(reinterpret_cast<HWND>(wParam), dataInfo);
+            return singleInstance_::onCopyData_saveWorkingDirectory(reinterpret_cast<HWND>(wParam), dataInfo);
         case DATA_SINGLE_INST_ARGS:
-            return onCopyData_singleInstArgs(reinterpret_cast<HWND>(wParam), dataInfo);
+            return singleInstance_::onCopyData_args(reinterpret_cast<HWND>(wParam), dataInfo);
     }
 
     return FALSE; // should return false when unhandled
 }
 
 LRESULT onGetHWndToSetForeground(WPARAM, LPARAM) {
-    WndMainWindow* window = session::getLastAccessedWindow();
+    WndMainWindow* window = sessionManager::getLastAccessedWindow();
     if (!window) {
         return 0;
     }
 
     return reinterpret_cast<LRESULT>(window->getHWnd());
-}
-
-LRESULT onSingleInstGetNCmdShow([[maybe_unused]] WPARAM wParam, [[maybe_unused]] LPARAM lParam) {
-    return TRUE;
 }
 
 LRESULT CALLBACK messageWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam){
@@ -86,7 +182,7 @@ LRESULT CALLBACK messageWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
         }
 
         if (uMsg == WM_CPH_SINGLE_INST_GET_NCMDSHOW) {
-            return onSingleInstGetNCmdShow(wParam, lParam);
+            return singleInstance_::onGetNCmdShow(wParam, lParam);
         }
     }
 
@@ -95,16 +191,26 @@ LRESULT CALLBACK messageWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
             return onDestroy();
         case WM_COPYDATA:
             return onCopyData(wParam, lParam);
+        case WMA_FILEQUEUE_READY:
+            return singleInstance_::onFileQueueReady(wParam, lParam);
     }
 
     return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 }
 
+} // namespace callbacks
+
+void registerMessage() {
+    WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG = RegisterWindowMessage(L"Rem94_CPH_SINGLE_INST_GET_HWND_TO_SETFG");
+    WM_CPH_SINGLE_INST_GET_NCMDSHOW = RegisterWindowMessage(L"Rem94_CPH_SINGLE_INST_GET_NCMDSHOW");
+}
+
+
 bool registerMessageWindowClass(HINSTANCE hInstance) {
     WNDCLASS wndClass = {};
 
     wndClass.style = 0;
-    wndClass.lpfnWndProc = messageWindowProc;
+    wndClass.lpfnWndProc = callbacks::messageWindowProc;
     wndClass.hInstance = hInstance;
     wndClass.hIcon = LoadIconW(hInstance, MAKEINTRESOURCE(RES_ICON_MAIN));
     wndClass.lpszClassName = MSG_WINDOW_CLASS_NAME;
@@ -112,8 +218,19 @@ bool registerMessageWindowClass(HINSTANCE hInstance) {
     return static_cast<bool>(RegisterClassW(&wndClass));
 }
 
-bool createMessageWindow(HINSTANCE hInstance) {
-    HWND hWndMessageWindow = CreateWindowExW(
+} // namespace
+
+void initialize(HINSTANCE hInstance) {
+    registerMessage();
+
+    if (!registerMessageWindowClass(hInstance)) {
+        notif::showErrorMessage(L"10-1", true);
+        return;
+    }
+}
+
+HWND createMessageWindow(HINSTANCE hInstance) {
+    hWndMessageWindow = CreateWindowExW(
         0,                                 // Optional window styles.
         MSG_WINDOW_CLASS_NAME,            // Window class
         NULL, // Window text
@@ -126,35 +243,41 @@ bool createMessageWindow(HINSTANCE hInstance) {
         NULL       // Additional application data
     );
 
-    return static_cast<bool>(hWndMessageWindow);
+    return hWndMessageWindow;
 }
 
-} // namespace
+void allowTermination() {
+    isTerminationAllowed = true;
+    if (isTerminationPending) {
+        terminate();
+    }
+}
 
-void initialize(HINSTANCE hInstance) {
-    registerMessage();
-
-    if (!registerMessageWindowClass(hInstance)) {
-        notif::showErrorMessage(L"10-1", true);
+void terminate() {
+    if (!isTerminationAllowed) {
+        isTerminationPending = true;
+        return;
+    }
+    
+    if (!hWndMessageWindow) {
+        notif::showErrorMessage(L"10-4", false);
+        PostQuitMessage(0);
         return;
     }
 
-    if (!createMessageWindow(hInstance)) {
-        notif::showErrorMessage(L"10-2", true);
-        return;
-    }
+    DestroyWindow(hWndMessageWindow);
 }
 
 namespace singleInstance {
 
 HWND getOtherWindow(bool* isSuccess) {
     static_assert(MAX_PATH > sizeof(APP_GUID)/sizeof(wchar_t));
-    CreateMutexW(NULL, TRUE, APP_GUID);
+    HANDLE appMutex = CreateMutexW(NULL, TRUE, APP_GUID);
 
     DWORD err = GetLastError();
 
-    if (!err) {
-        *isSuccess = true;
+    if (!appMutex) {
+        *isSuccess = false;
         return nullptr;
     } else if (err == ERROR_ALREADY_EXISTS) {
         HWND otherWindow = nullptr;
@@ -166,16 +289,20 @@ HWND getOtherWindow(bool* isSuccess) {
             std::this_thread::sleep_for(std::chrono::milliseconds(SINGLE_INSTANCE_WINDOW_WAIT_MSECONDS));
         }
 
-        *isSuccess = static_cast<bool>(otherWindow);
+        *isSuccess = !static_cast<bool>(otherWindow);
         return otherWindow;
     } else {
-        *isSuccess = false;
+        *isSuccess = true;
         return nullptr;
     }
 }
 
-void passArgsToRunningProcess(HWND targetHWnd, HWND myHWnd, PWSTR args, PWSTR workingDirectory, int nCmdShow) {
+bool passArgsToRunningProcess(HWND targetHWnd, PWSTR args, PWSTR workingDirectory, int nCmdShow) {
     int argLength = wcslen(args); // excludes null-termination
+    if (!hWndMessageWindow) {
+        notif::showErrorMessage(L"10-3", true);
+        return false;
+    }
 
     if (argLength > 0) {
 
@@ -184,16 +311,16 @@ void passArgsToRunningProcess(HWND targetHWnd, HWND myHWnd, PWSTR args, PWSTR wo
         dirInfo.lpData = workingDirectory;
         dirInfo.cbData = sizeof(wchar_t) * (wcslen(workingDirectory) + 1);
         
-        SendMessageW(targetHWnd, WM_COPYDATA, reinterpret_cast<WPARAM>(myHWnd), reinterpret_cast<LPARAM>(&dirInfo));
+        SendMessageW(targetHWnd, WM_COPYDATA, reinterpret_cast<WPARAM>(hWndMessageWindow), reinterpret_cast<LPARAM>(&dirInfo));
         
-        SendMessageW(targetHWnd, WM_CPH_SINGLE_INST_GET_NCMDSHOW, reinterpret_cast<WPARAM>(myHWnd), reinterpret_cast<LPARAM>(reinterpret_cast<void*>(nCmdShow)));
+        SendMessageW(targetHWnd, WM_CPH_SINGLE_INST_GET_NCMDSHOW, reinterpret_cast<WPARAM>(hWndMessageWindow), static_cast<LPARAM>(nCmdShow));
 
         COPYDATASTRUCT data{};
         data.dwData = DATA_SINGLE_INST_ARGS;
         data.lpData = args;
         data.cbData = sizeof(wchar_t) * (argLength + 1);
 
-        SendMessageW(targetHWnd, WM_COPYDATA, reinterpret_cast<WPARAM>(myHWnd), reinterpret_cast<LPARAM>(&data));
+        SendMessageW(targetHWnd, WM_COPYDATA, reinterpret_cast<WPARAM>(hWndMessageWindow), reinterpret_cast<LPARAM>(&data));
     }
 
     HWND winHandle = reinterpret_cast<HWND>(SendMessageW(targetHWnd, WM_CPH_SINGLE_INST_GET_HWND_TO_SETFG, static_cast<WPARAM>(NULL), static_cast<LPARAM>(NULL)));
@@ -201,6 +328,8 @@ void passArgsToRunningProcess(HWND targetHWnd, HWND myHWnd, PWSTR args, PWSTR wo
     if (winHandle) { // winHandle may be null when no window is shown yet. in that case setting foreground here is unnecessary: a window will be shown there eventually.
         SetForegroundWindow(winHandle);
     }
+
+    return true;
 }
 
 } // namespace singleInstance

@@ -42,7 +42,7 @@ void showErrorMessage(wstring errorText, bool forceExit, bool showSystemErrMsg/*
    }
 
 
-    MessageBox(NULL, message.c_str(), APP_NAME, MB_OK | MB_ICONSTOP);
+    MessageBoxW(NULL, message.c_str(), APP_NAME, MB_OK | MB_ICONSTOP);
 
     if (forceExit){
         PostQuitMessage(systemErrno == 0 ? -1 : systemErrno);

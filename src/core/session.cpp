@@ -1,47 +1,43 @@
 #include "core/session.h"
 
-#include <unordered_map>
-#include "settings.h"
+#include <string_view>
+#include <new>
 #include "windowClasses/mainWindow.h"
-#include "windowClasses/overlappedWindow.h"
 
 using namespace std;
 
-namespace session {
-
-namespace {
-
-WndMainWindow* lastAccessedWindow = nullptr;
-
-unordered_map<WndMainWindow*, SessionInfo> sessionMap;
-
-} // namespace
-
-void prepareForAppTermination() {
-    settings::saveSettings();
+Session::Session(wstring_view tempFileName, int nCmdShow_): propertyFileName{tempFileName}, nCmdShow{nCmdShow_} {
+    construct();
 }
 
-WndMainWindow* getLastAccessedWindow() {
-    if (!sessionMap.count(lastAccessedWindow)) {
-        if (sessionMap.begin() != sessionMap.end()) {
-            return sessionMap.begin()->first;
-        } else {
-            return nullptr;
-        }
-    }
-
-    return lastAccessedWindow;
+Session::Session(wstring_view filePath, wstring_view fileName, int nCmdShow_): propertyFilePath(filePath), propertyFileName(fileName), nCmdShow{nCmdShow_} {
+    construct();
 }
 
-void onSessionInstDelete(WndOverlapped* inst) {
-    WndMainWindow* instance = static_cast<WndMainWindow*>(inst);
-    if (sessionMap.count(instance)) {
-        sessionMap.erase(instance);
+Session::~Session() {
+    if (!this->window->forceDelete()) {
+        this->window->forceCloseWindow();
     }
 }
 
-void onWindowActivate(WndMainWindow* val) {
-    lastAccessedWindow = val;
+bool Session::initialize() {
+    if (!this->window) {
+        return false;
+    }
+
+    if (!(this->window->initialize(nCmdShow))) {
+        return false;
+    }
+
+    this->onInstFileNameChanged();
+
+    return true;
 }
 
-} // namespace session
+WndMainWindow* Session::getWindow() const {
+    return this->window;
+}
+
+void Session::construct() {
+    this->window = new (nothrow) WndMainWindow(WndMainCallbacks{.onObjectDeletion = onObjectDeletion, .onActivate = onActivate});
+}

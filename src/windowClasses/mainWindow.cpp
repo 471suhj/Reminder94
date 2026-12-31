@@ -65,7 +65,12 @@ LRESULT CALLBACK WndMainWindow::wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wPar
     return WndOverlapped::wndProcSorter(wndClassStatic, hWnd, uMsg, wParam, lParam);
 }
 
-WndMainWindow::WndMainWindow(WndMainCallbacks cb): WndOverlapped(wndClassStatic, cb.onObjectDeletion), callbacks{cb} {
+void WndMainWindow::onObjectDeletion(WndOverlapped* inst) {
+    WndMainWindow* instMain = dynamic_cast<WndMainWindow*>(inst);
+    instMain->callbacks.onObjectDeletion(instMain);
+}
+
+WndMainWindow::WndMainWindow(WndMainCallbacks cb): WndOverlapped(wndClassStatic, onObjectDeletion), callbacks{cb} {
     
 }
 
@@ -86,6 +91,8 @@ HWND WndMainWindow::initialize(int nCmdShow) {
     if (windowHandle) {
         this->isInitialized = true;
     }
+
+
 
     return windowHandle;
 }
@@ -172,9 +179,9 @@ void WndMainWindow::showWindow(int nCmdShow) {
 // windowPosChanged is needed: WM_SIZE and WM_MOVE will provide the values for client area.
 // using WM_SIZE and WM_MOVE instead: GetWindowRect returns both size and position, and calling it both on WM_SIZE and WM_MOVE is unnecessary
 // WM_SIZE is needed to determine the window state (maximized, ...), but it can also be done with GetWindowPlacement and then using the  showCmd field
-void WndMainWindow::onWindowPosChanged(WPARAM, LPARAM lParam){
+LRESULT WndMainWindow::onWindowPosChanged(WPARAM, LPARAM lParam){
     if (!(this->isInitialized)) {
-        return;
+        return 0;
     }
 
     WINDOWPOS* pos = reinterpret_cast<WINDOWPOS*>(lParam);
@@ -190,13 +197,24 @@ void WndMainWindow::onWindowPosChanged(WPARAM, LPARAM lParam){
             settings::mainWindow::updateWindowState(true);
         }
     }
+
+    return 0; // should always return zero.
+}
+
+LRESULT WndMainWindow::onActivate(WPARAM, LPARAM) {
+    if (callbacks.onActivate) {
+        callbacks.onActivate(this);
+    }
+
+    return 0;
 }
 
 LRESULT WndMainWindow::wndProc(HWND hWnd_, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch(uMsg) {
         case WM_WINDOWPOSCHANGED: // WM_SIZE, WM_MOVE not sent when WM_WINDOWPOSCHANGED is not handled by DefWindowProcW (the function sends WM_SIZE and WM_MOVE)
-            onWindowPosChanged(wParam, lParam);
-            return 0; // should always return zero.
+            return onWindowPosChanged(wParam, lParam);
+        case WM_ACTIVATE:
+            return onActivate(wParam, lParam);
     }
 
     return WndOverlapped::wndProc(hWnd_, uMsg, wParam, lParam);

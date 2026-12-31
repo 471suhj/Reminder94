@@ -50,31 +50,24 @@ public:
     bool forceDelete();
     
     HFONT getFont(bool update);
-
     HWND getHWnd();
+    bool setWindowText(std::wstring_view title);
+    void forceCloseWindow();
 
 protected:
 
     virtual ~WndOverlapped();
 
     virtual bool tryRegisterClassInst() = 0;
-
     virtual HWND createWindow() = 0;
-
     virtual void setWindowLocation() = 0;
-
     virtual void setupControls();
-
     virtual void showWindow(int nCmdShow);
-
     virtual void setAllFonts(HFONT font, bool update);
-
     virtual void closeWindow();
 
     virtual LRESULT onDpiChanged(WPARAM wParam, LPARAM lParam);
-
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-    
     virtual bool isEligibleForAutoDeletion();
 
     void deleteOldFont();
@@ -83,6 +76,7 @@ private:
 
     const wchar_t* wndClass;
     bool isInitialized = false;
+    bool isUnderDeletion = false;
     void (*onObjectDeletion)(WndOverlapped* inst);
 
     HWND hWnd = nullptr;

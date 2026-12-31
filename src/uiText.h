@@ -5,10 +5,17 @@
 #include <string_view>
 
 enum class UiText: std::size_t {
+    AppName,
+
+    // notif
     StateChkErrMsg1,
     StateChkErrMsg2,
     StateChkErrMsg3,
     StateChkErrMsg4,
+
+    // sessionManager/Session
+    SessionAppTitleSplitter,
+    SessionTemporaryDocumentName,
 
     Count
 };

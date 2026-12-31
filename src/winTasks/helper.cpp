@@ -1,10 +1,14 @@
 #include "winTasks/helper.h"
 
+#include <string>
+#include <utility>
 #include <windows.h>
 #include "winTasks/notif.h"
 #include "winTasks/handle.h"
 
-// error: CODE 9, available from 2
+// error: CODE 9, available from 3
+
+using namespace std;
 
 extern "C" {
 NTSYSAPI NTSTATUS NTAPI RtlGetVersion(IN OUT PRTL_OSVERSIONINFOW lpVersionInformation);
@@ -123,6 +127,18 @@ BOOL systemParametersInfoForDpi(UINT uiAction,UINT uiParam,PVOID pvParam,UINT fW
     }
 
     return func(uiAction, uiParam, pvParam, fWinIni, dpi);
+}
+
+wstring getWorkingDirectory() {
+    wchar_t emptyStr[] = L"";
+    static_assert(sizeof(size_t) >= sizeof(DWORD));
+    DWORD requiredLength = GetCurrentDirectoryW(0, emptyStr); // includes the null terminator
+    
+    wchar_t directoryString[requiredLength] = {};
+    notif::showErrorMessageWhenApplicable(GetCurrentDirectoryW(requiredLength, directoryString), L"9-2", true);
+
+    wstring directoryPath(directoryString);
+    return directoryPath;
 }
 
 } // namespace helper

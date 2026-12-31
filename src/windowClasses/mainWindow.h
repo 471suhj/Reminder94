@@ -1,6 +1,7 @@
 #ifndef WINDOW_CLASSES__MAIN_WINDOW_H
 #define WINDOW_CLASSES__MAIN_WINDOW_H
 
+#include <string_view>
 #include <windows.h>
 
 #include "windowClasses/overlappedWindow.h"
@@ -8,7 +9,7 @@
 class WndMainWindow;
 
 struct WndMainCallbacks {
-    void (*onObjectDeletion)(WndOverlapped* inst);
+    void (*onObjectDeletion)(WndMainWindow* inst);
     void (*onActivate)(WndMainWindow* inst);
 };
 
@@ -28,6 +29,7 @@ private:
 
     static bool tryRegisterClass();
     static LRESULT CALLBACK wndProcWrapper(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    static void onObjectDeletion(WndOverlapped* inst);
 
 public:
 
@@ -54,7 +56,8 @@ private:
     virtual void setWindowLocation() override;
     virtual void showWindow(int nCmdShow) override;
 
-    void onWindowPosChanged(WPARAM, LPARAM lParam);
+    LRESULT onWindowPosChanged(WPARAM, LPARAM lParam);
+    LRESULT onActivate(WPARAM, LPARAM);
 
     virtual LRESULT wndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override;
 

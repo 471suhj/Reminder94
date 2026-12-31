@@ -6,19 +6,20 @@
 #include <ctime> // std::time
 
 #include "uiText.h"
-#include "msgwin.h"
-#include "state-check.h"
-#include "mainwin.h"
 #include "settings.h"
 #include "winTasks/notif.h"
 #include "winTasks/registration.h"
+#include "winTasks/messageWindow.h"
+#include "core/sessionManager.h"
+#include "winTasks/helper.h"
 
 /* 
 Minimum Required OS: Windows 8.1
 */
 
-// error code for files: available from CODE5 excluding CODE10
-// error code: available from CODE2-4
+using namespace std;
+
+// error code: available from CODE2-7
 // NEED_TO_CHECK needs to be checked
 // WHAT_TO_LEARN denotes spots for previous critical errors
 // NOT designed for multi-threading, may contain atomicity problems
@@ -33,64 +34,44 @@ int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstanc
     // read settings
     settings::readSettings();
 
-    // set the seed. seed should be set only once
-    std::srand(std::time(0));
-
-    // register custom window messages to the operating system
-    msgwin::setMessages();
-
     // register common controls for use
     registration::registerControls();
+    WndMainWindow::trySetProperty(hInstance);
    
-    // register message window class
-    msgwin::registMsgWndCls(hInstance);
+    messageWindow::initialize(hInstance);
 
-    // create message window for use before single instance checking
-    HWND hWndMsg = msgwin::createMsgWnd(hInstance);
-    notif::showErrorMessageWhenApplicable(hWndMsg, L"2-2", true, false);
-
-    // update dpi status
-    statechk::resetDPI(hWndMsg);
-
-    // Register the main window class. do this only on msgwin.
-    mainwin::registMainWndCls(hInstance); // mainwin.cpp
-
-    int intArgCnt = 0;
-    LPWSTR *argv = CommandLineToArgvW(pCmdLine, &intArgCnt); // must be freed manually with LocalFree
-    if (!pCmdLine[0]) {
-        intArgCnt = 0;
+    bool isMutexSuccess = false;
+    HWND otherProcessMsgWin = messageWindow::singleInstance::getOtherWindow(&isMutexSuccess);
+    if (!isMutexSuccess) {
+        notif::showErrorMessage(L"2-4", true);
+        return 1;
     }
 
-    // try to open files if any exist
-    bool boolAnyFileOpened = false;
-    for (int i = 0; i < intArgCnt; i++){
-        if (argv[i][0] == L'-'){
-            // deal with modes
-        } else if (msgwin::ensureSingleInstance(argv[i], hWndMsg, nCmdShow)){ // need to open it myself; careful: one process must end before starting another.
-            if (msgwin::newDocument(argv[i], hInstance, msgwin::wcMainWndCls, nCmdShow)){
-                boolAnyFileOpened = true;
-            }
-        } else { // when the open request was sent to another process
-            boolAnyFileOpened = true;
+    if(!messageWindow::createMessageWindow(hInstance)) {
+        notif::showErrorMessage(L"2-5", true);
+        return 1;
+    }
+
+    wstring workingDirectory = helper::getWorkingDirectory();
+    if (otherProcessMsgWin) {
+        if (!messageWindow::singleInstance::passArgsToRunningProcess(otherProcessMsgWin, pCmdLine, workingDirectory.data(), nCmdShow)) {
+            return 1;
+        } else {
+            messageWindow::terminate();
         }
-    }
-
-    LocalFree(argv); // as the result of CommandLineToArgvW must be freed with LocalFree
-
-    // show an empty screen if no file was open and no process is already running
-    if (!boolAnyFileOpened){
-        if (msgwin::ensureSingleInstance(NULL, hWndMsg, nCmdShow)){
-            if(!msgwin::newDocument(hInstance, msgwin::wcMainWndCls, nCmdShow)){
-                notif::showErrorMessage(L"2-1", true);
+    } else {
+        if (!sessionManager::startSessionsWithArgs(workingDirectory, pCmdLine, nCmdShow)) {
+            if (!sessionManager::newEmptySession(nCmdShow)) {
+                notif::showErrorMessage(L"2-6", true);
             }
         }
     }
-
-    msgwin::closeIfEmpty();
     
     // about showwindow: first call: supply with nCmdShow is ignored if msgwinINFO is provided, 
     // else nCmdShow should be supplied.
     // subsequent calls: can supply other values
+
+    messageWindow::allowTermination();
 
     MSG msg = {};
     while (GetMessage(&msg, NULL, 0, 0) > 0)

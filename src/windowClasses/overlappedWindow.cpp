@@ -64,6 +64,14 @@ HWND WndOverlapped::getHWnd() {
     return this->hWnd;
 }
 
+bool WndOverlapped::setWindowText(wstring_view title) {
+    if (!this->hWnd) {
+        return false;
+    }
+
+    return static_cast<bool>(SetWindowTextW(this->hWnd, title.data()));
+}
+
 WndOverlapped::WndOverlapped(const wchar_t* wndClass_, void (*onObjectDeletion_)(WndOverlapped* inst)): wndClass{wndClass_}, onObjectDeletion{onObjectDeletion_} {
 
 }
@@ -116,8 +124,12 @@ void WndOverlapped::deleteOldFont() {
 }
 
 HWND WndOverlapped::initialize(int nCmdShow) {
+    if (!this->isPropertySet) {
+        return nullptr;
+    }
+
     if (!this->tryRegisterClassInst()) {
-        return 0;
+        return nullptr;
     }
 
     if (this->isInitialized) {
@@ -145,6 +157,10 @@ void WndOverlapped::setupControls() {
 
 void WndOverlapped::showWindow(int nCmdShow) {
     ShowWindow(this->hWnd, nCmdShow);
+}
+
+void WndOverlapped::forceCloseWindow() {
+    this->closeWindow();
 }
 
 void WndOverlapped::setAllFonts(HFONT font, bool update) {
@@ -194,6 +210,12 @@ bool WndOverlapped::isEligibleForAutoDeletion() {
 }
 
 void WndOverlapped::deleteInstance() {
+    if (this->isUnderDeletion) { // onObjectDeletion may call deleteInstance again
+        return;
+    }
+
+    this->isUnderDeletion = true;
+
     if (onObjectDeletion) {
         onObjectDeletion(this);
     }
