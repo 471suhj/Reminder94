@@ -258,7 +258,7 @@ void terminate() {
         isTerminationPending = true;
         return;
     }
-    
+
     if (!hWndMessageWindow) {
         notif::showErrorMessage(L"10-4", false);
         PostQuitMessage(0);
@@ -289,7 +289,7 @@ HWND getOtherWindow(bool* isSuccess) {
             std::this_thread::sleep_for(std::chrono::milliseconds(SINGLE_INSTANCE_WINDOW_WAIT_MSECONDS));
         }
 
-        *isSuccess = !static_cast<bool>(otherWindow);
+        *isSuccess = static_cast<bool>(otherWindow);
         return otherWindow;
     } else {
         *isSuccess = true;
