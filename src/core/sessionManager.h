@@ -3,15 +3,15 @@
 
 #include <string>
 #include <string_view>
-#include "windowClasses/mainWindow.h"
+#include "windowClasses/wndMain.h"
 
 namespace sessionManager {
 
 namespace callbacks {
 
-void onSessionInstDelete(WndMainWindow* instance);
+void onSessionInstDelete(WndMain* instance);
 
-void onWindowActivate(WndMainWindow* val);
+void onWindowActivate(WndMain* val);
 
 } // namespace callbacks
 
@@ -21,7 +21,7 @@ bool newEmptySession(int nCmdShow);
 
 void prepareForAppTermination();
 
-WndMainWindow* getLastAccessedWindow();
+WndMain* getLastAccessedWindow();
 
 } // namespace sessionManager
 

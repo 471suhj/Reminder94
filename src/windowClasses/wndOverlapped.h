@@ -1,5 +1,5 @@
-#ifndef WINDOW_CLASSES__OVERLAPPED_WINDOW_H
-#define WINDOW_CLASSES__OVERLAPPED_WINDOW_H
+#ifndef WINDOW_CLASSES__WND_OVERLAPPED_H
+#define WINDOW_CLASSES__WND_OVERLAPPED_H
 
 #include <unordered_map>
 #include <string_view>

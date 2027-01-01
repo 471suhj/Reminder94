@@ -2,7 +2,7 @@
 
 #include <string_view>
 #include <new>
-#include "windowClasses/mainWindow.h"
+#include "windowClasses/wndMain.h"
 
 using namespace std;
 
@@ -34,10 +34,10 @@ bool Session::initialize() {
     return true;
 }
 
-WndMainWindow* Session::getWindow() const {
+WndMain* Session::getWindow() const {
     return this->window;
 }
 
 void Session::construct() {
-    this->window = new (nothrow) WndMainWindow(WndMainCallbacks{.onObjectDeletion = onObjectDeletion, .onActivate = onActivate});
+    this->window = new (nothrow) WndMain(WndMainCallbacks{.onObjectDeletion = onObjectDeletion, .onActivate = onActivate});
 }

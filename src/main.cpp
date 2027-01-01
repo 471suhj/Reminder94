@@ -36,7 +36,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, [[maybe_unused]] HINSTANCE hPrevInstanc
 
     // register common controls for use
     registration::registerControls();
-    WndMainWindow::trySetProperty(hInstance);
+    WndMain::trySetProperty(hInstance);
    
     messageWindow::initialize(hInstance);
 

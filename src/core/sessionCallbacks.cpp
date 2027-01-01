@@ -7,11 +7,11 @@
 
 using namespace std;
 
-void Session::onObjectDeletion(WndMainWindow* inst){
+void Session::onObjectDeletion(WndMain* inst){
     sessionManager::callbacks::onSessionInstDelete(inst);
 }
 
-void Session::onActivate(WndMainWindow* inst){
+void Session::onActivate(WndMain* inst){
     sessionManager::callbacks::onWindowActivate(inst);
 }
 

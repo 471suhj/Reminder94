@@ -3,7 +3,7 @@
 
 #include <string>
 #include <string_view>
-#include "windowClasses/mainWindow.h"
+#include "windowClasses/wndMain.h"
 
 #define SPROPERTY(type, name, callback) \
 public: \
@@ -26,8 +26,8 @@ SPROPERTY(std::wstring, FileName, onInstFileNameChanged)
 
 private:
 
-    static void onObjectDeletion(WndMainWindow* inst);
-    static void onActivate(WndMainWindow* inst);
+    static void onObjectDeletion(WndMain* inst);
+    static void onActivate(WndMain* inst);
 
 public:
 
@@ -39,11 +39,11 @@ public:
     ~Session();
 
     bool initialize();
-    WndMainWindow* getWindow() const;
+    WndMain* getWindow() const;
 
 private:
 
-    WndMainWindow* window = nullptr;
+    WndMain* window = nullptr;
     int nCmdShow = 0;
     
     void construct();

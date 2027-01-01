@@ -167,7 +167,7 @@ LRESULT onCopyData(WPARAM wParam, LPARAM lParam) {
 }
 
 LRESULT onGetHWndToSetForeground(WPARAM, LPARAM) {
-    WndMainWindow* window = sessionManager::getLastAccessedWindow();
+    WndMain* window = sessionManager::getLastAccessedWindow();
     if (!window) {
         return 0;
     }

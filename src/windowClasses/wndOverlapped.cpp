@@ -1,4 +1,4 @@
-#include "windowClasses/overlappedWindow.h"
+#include "windowClasses/wndOverlapped.h"
 
 #include <string_view>
 #include <windows.h>

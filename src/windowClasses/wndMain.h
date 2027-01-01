@@ -1,19 +1,19 @@
-#ifndef WINDOW_CLASSES__MAIN_WINDOW_H
-#define WINDOW_CLASSES__MAIN_WINDOW_H
+#ifndef WINDOW_CLASSES__WND_MAIN_H
+#define WINDOW_CLASSES__WND_MAIN_H
 
 #include <string_view>
 #include <windows.h>
 
-#include "windowClasses/overlappedWindow.h"
+#include "windowClasses/wndOverlapped.h"
 
-class WndMainWindow;
+class WndMain;
 
 struct WndMainCallbacks {
-    void (*onObjectDeletion)(WndMainWindow* inst);
-    void (*onActivate)(WndMainWindow* inst);
+    void (*onObjectDeletion)(WndMain* inst);
+    void (*onActivate)(WndMain* inst);
 };
 
-class WndMainWindow: public WndOverlapped {
+class WndMain: public WndOverlapped {
 
 public:
 
@@ -33,16 +33,16 @@ private:
 
 public:
 
-    WndMainWindow() = delete;
-    WndMainWindow(WndMainWindow&) = delete;
-    WndMainWindow& operator=(WndMainWindow&) = delete;
-    WndMainWindow(WndMainCallbacks cb);
+    WndMain() = delete;
+    WndMain(WndMain&) = delete;
+    WndMain& operator=(WndMain&) = delete;
+    WndMain(WndMainCallbacks cb);
 
     HWND initialize(int nCmdShow) override;
 
 protected:
 
-    virtual ~WndMainWindow() override;
+    virtual ~WndMain() override;
 
     virtual bool isEligibleForAutoDeletion() override;
 

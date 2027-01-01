@@ -5,8 +5,8 @@
 #include <string_view>
 #include <pathcch.h>
 #include "settings.h"
-#include "windowClasses/mainWindow.h"
-#include "windowClasses/overlappedWindow.h"
+#include "windowClasses/wndMain.h"
+#include "windowClasses/wndOverlapped.h"
 #include "core/session.h"
 #include "winTasks/handle.h"
 #include "winTasks/notif.h"
@@ -21,9 +21,9 @@ namespace sessionManager {
 
 namespace {
 
-WndMainWindow* lastAccessedWindow = nullptr;
+WndMain* lastAccessedWindow = nullptr;
 
-unordered_map<WndMainWindow*, Session*> sessionMap;
+unordered_map<WndMain*, Session*> sessionMap;
 
 wstring getTemporaryDocumentName() {
     static unsigned int counter = 0;
@@ -56,7 +56,7 @@ bool insertSession(Session* newSession) {
 
 namespace callbacks {
 
-void onSessionInstDelete(WndMainWindow* instance) {
+void onSessionInstDelete(WndMain* instance) {
     if (sessionMap.count(instance)) {
         Session* session = sessionMap[instance];
         sessionMap.erase(instance);
@@ -68,7 +68,7 @@ void onSessionInstDelete(WndMainWindow* instance) {
     }
 }
 
-void onWindowActivate(WndMainWindow* val) {
+void onWindowActivate(WndMain* val) {
     lastAccessedWindow = val;
 }
 
@@ -132,7 +132,7 @@ void prepareForAppTermination() {
     settings::saveSettings();
 }
 
-WndMainWindow* getLastAccessedWindow() {
+WndMain* getLastAccessedWindow() {
     if (!sessionMap.count(lastAccessedWindow)) {
         if (sessionMap.begin() != sessionMap.end()) {
             return sessionMap.begin()->first;
